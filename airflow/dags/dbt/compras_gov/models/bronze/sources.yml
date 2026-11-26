@@ -271,15 +271,6 @@ sources:
           classificacao: publico
           dag_ingestao: resultado_itens_contratacoes_ingest_dag
 
-      - name: secao_servico
-        identifier: raw_secao_servico
-        description: >
-            Seções da hierarquia do catálogo de serviços. Granularidade: uma linha por
-            seção.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_servico_hierarquia_ingest_dag
-
       - name: subclasse_servico
         identifier: raw_subclasse_servico
         description: >
@@ -343,6 +334,15 @@ sources:
         description: >
             Grupos da hierarquia do catálogo de serviços. Granularidade: uma linha por
             grupo.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_servico_hierarquia_ingest_dag
+
+      - name: secao_servico
+        identifier: secao_servico
+        description: >
+            Seções da hierarquia do catálogo de serviços. Granularidade: uma linha por
+            seção.
         meta:
           classificacao: publico
           dag_ingestao: catalogo_servico_hierarquia_ingest_dag

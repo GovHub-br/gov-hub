@@ -382,3 +382,56 @@ models:
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
         meta: {classificacao: publico}
+
+  - name: slv_natureza_despesa_servico
+    description: >-
+      Naturezas de despesa associadas aos serviços do catálogo do Compras.gov.br.
+      A Bronze acumula uma linha por par serviço e natureza de despesa a cada
+      ingestão; esta Silver mantém a mais recente de cada par (maior dt_ingest)
+      e descarta registros com codigoServico ou codigoNaturezaDespesa nulos.
+      A ingestão consulta só naturezas de despesa ativas
+      (statusNaturezaDespesa=true): um par inativado deixa de chegar, e aqui
+      fica a última versão recebida.
+      Granularidade: uma linha por serviço e natureza de despesa.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [codigo_servico, codigo_natureza_despesa]
+    columns:
+      - name: codigo_servico
+        description: >-
+          Código do serviço; junto com codigo_natureza_despesa, identifica o registro na
+          fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_item_servico')
+                field: codigo_servico
+              config:
+                severity: warn
+      - name: codigo_natureza_despesa
+        description: >-
+          Código da natureza de despesa, como informado pela fonte; junto com
+          codigo_servico, identifica o registro na fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: nome_natureza_despesa
+        description: Nome da natureza de despesa, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: status_natureza_despesa
+        description: >-
+          Situação da natureza de despesa do serviço na última ingestão em que o par
+          apareceu (verdadeiro quando ativa). A ingestão só traz naturezas de despesa
+          ativas, então um par inativado na origem mantém o último valor.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        meta: {classificacao: publico}

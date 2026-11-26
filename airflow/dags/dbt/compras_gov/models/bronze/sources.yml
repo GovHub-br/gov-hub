@@ -154,18 +154,6 @@ sources:
           classificacao: publico
           dag_ingestao: catalogo_material_natureza_despesa_ingest_dag
 
-      - name: natureza_despesa_servico
-        identifier: raw_natureza_despesa_servico
-        description: >
-            Associação entre os serviços do catálogo e as naturezas de despesa sob as
-            quais o serviço é empenhado. Não é um cadastro de naturezas de despesa: a
-            mesma natureza aparece em vários serviços, e a origem repete pares sem
-            deduplicar. Granularidade: uma linha por associação entre serviço e natureza
-            de despesa.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_servico_natureza_despesa_ingest_dag
-
       - name: orgao
         identifier: raw_orgao
         description: >
@@ -319,6 +307,18 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_servico_item_ingest_dag
+
+      - name: natureza_despesa_servico
+        identifier: natureza_despesa_servico
+        description: >
+            Associação entre os serviços do catálogo e as naturezas de despesa sob as
+            quais o serviço é empenhado. Não é um cadastro de naturezas de despesa: a
+            mesma natureza aparece em vários serviços, e a origem repete pares sem
+            deduplicar. Granularidade: uma linha por associação entre serviço e natureza
+            de despesa.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_servico_natureza_despesa_ingest_dag
 
       - name: secao_servico
         identifier: secao_servico

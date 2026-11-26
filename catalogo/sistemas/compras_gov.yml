@@ -306,8 +306,8 @@ entidades:
     granularidade: uma linha por associação entre serviço e natureza de despesa
     dominio: catalogo
     dag: catalogo_servico_natureza_despesa_ingest_dag
-    origem_atual: compras_gov.raw_natureza_despesa_servico
-    chave_primaria: [codigoservico, codigonaturezadespesa]
+    origem_atual: 001_bnz_compras_gov.natureza_despesa_servico
+    chave_primaria: [codigoServico, codigoNaturezaDespesa]
     classificacao: publico
     chaves: []
 

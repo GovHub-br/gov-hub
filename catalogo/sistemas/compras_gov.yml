@@ -257,8 +257,8 @@ entidades:
     granularidade: uma linha por grupo
     dominio: catalogo
     dag: catalogo_servico_hierarquia_ingest_dag
-    origem_atual: compras_gov.raw_grupo_servico
-    chave_primaria: [codigogrupo]
+    origem_atual: 001_bnz_compras_gov.grupo_servico
+    chave_primaria: [codigoGrupo]
     classificacao: publico
     chaves: []
   

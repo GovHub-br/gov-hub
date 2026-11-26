@@ -41,3 +41,5 @@ models:
       +materialized: table
       arp:
         +tags: ["duckdb"]
+      catalogo:
+        +tags: ["duckdb"]

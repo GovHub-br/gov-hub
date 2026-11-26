@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: slv_grupo_servico
+    description: >-
+      Grupos da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
+      acumula uma linha por grupo a cada ingestão; esta Silver mantém a mais
+      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      A ingestão consulta só grupos ativos (statusGrupo=true): um grupo
+      inativado deixa de chegar, e aqui fica a última versão recebida.
+      Granularidade: uma linha por grupo.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: nome_secao
+        description: >-
+          Nome da seção do grupo. Vem nula em todas as ingestões observadas;
+          o DuckDB lê a coluna, sem valor, como INTEGER.
+        meta: {classificacao: publico}
+      - name: codigo_divisao
+        description: Código da divisão à qual o grupo pertence.
+        meta: {classificacao: publico}
+      - name: nome_divisao
+        description: Nome da divisão à qual o grupo pertence, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_grupo
+        description: Código do grupo de serviço; identifica o registro na fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - unique
+      - name: nome_grupo
+        description: Nome do grupo de serviço, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: status_grupo
+        description: >-
+          Situação do grupo na última ingestão em que apareceu (verdadeiro quando ativo).
+          A ingestão só traz grupos ativos, então um grupo inativado na origem mantém o último valor.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        meta: {classificacao: publico}

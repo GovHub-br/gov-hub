@@ -26,3 +26,24 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+
+  - name: grupo_servico
+    description: >-
+      Camada Bronze dos grupos da hierarquia do catálogo de serviços do
+      Compras.gov.br. Preserva os registros retornados pela API, uma linha por
+      grupo a cada ingestão, sem aplicação de regras de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: codigoGrupo
+        description: Código do grupo de serviço.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

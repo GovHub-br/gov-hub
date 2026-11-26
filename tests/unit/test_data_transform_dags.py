@@ -158,7 +158,10 @@ class TestSeparacaoPostgresDuckdb:
         for task in dag.tasks:
             pais = [p for p in _no(task)["depends_on"] if p.startswith("model.")]
             if _no(task)["resource_type"] == "test" and len(pais) > 1:
-                assert task.upstream_task_ids >= {run[p] for p in pais}, task.task_id
+                # Pai com testes vira grupo (.run + .test), e o Cosmos liga o teste
+                # destacado ao .test: basta o .run de cada pai estar entre os ancestrais.
+                ancestrais = {t.task_id for t in task.get_flat_relatives(upstream=True)}
+                assert ancestrais >= {run[p] for p in pais}, task.task_id
 
     def test_dag_duckdb_roda_em_memoria(self, dagbag, orgao) -> None:
         for task in dagbag.dags[f"duckdb_{orgao}_transform_dag"].tasks:

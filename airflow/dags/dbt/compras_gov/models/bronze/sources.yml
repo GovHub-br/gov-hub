@@ -111,15 +111,6 @@ sources:
           classificacao: publico
           dag_ingestao: contratos_item_ingest_dag
 
-      - name: divisao_servico
-        identifier: raw_divisao_servico
-        description: >
-            Divisões da hierarquia do catálogo de serviços. Granularidade: uma linha por
-            divisão.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_servico_hierarquia_ingest_dag
-
       - name: fornecedor
         identifier: raw_fornecedor
         description: >
@@ -328,6 +319,15 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
+
+      - name: divisao_servico
+        identifier: divisao_servico
+        description: >
+            Divisões da hierarquia do catálogo de serviços. Granularidade: uma linha por
+            divisão.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_servico_hierarquia_ingest_dag
 
       - name: grupo_servico
         identifier: grupo_servico

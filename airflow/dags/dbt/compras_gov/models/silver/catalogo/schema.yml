@@ -183,3 +183,51 @@ models:
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
         meta: {classificacao: publico}
+
+  - name: slv_subclasse_servico
+    description: >-
+      Subclasses da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
+      acumula uma linha por subclasse a cada ingestão; esta Silver mantém a mais
+      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      A ingestão consulta só subclasses ativas (statusSubclasse=true): uma subclasse
+      inativada deixa de chegar, e aqui fica a última versão recebida.
+      Granularidade: uma linha por subclasse.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: codigo_classe
+        description: Código da classe à qual a subclasse pertence.
+        meta: {classificacao: publico}
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_classe_servico')
+                field: codigo_classe
+              config:
+                severity: warn
+      - name: nome_classe
+        description: Nome da classe à qual a subclasse pertence, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_subclasse
+        description: Código da subclasse de serviço; identifica o registro na fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - unique
+      - name: nome_subclasse
+        description: Nome da subclasse de serviço, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: status_subclasse
+        description: >-
+          Situação da subclasse na última ingestão em que apareceu (verdadeiro quando ativa).
+          A ingestão só traz subclasses ativas, então uma subclasse inativada na origem mantém o último valor.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        meta: {classificacao: publico}

@@ -279,8 +279,8 @@ entidades:
     granularidade: uma linha por subclasse
     dominio: catalogo
     dag: catalogo_servico_hierarquia_ingest_dag
-    origem_atual: compras_gov.raw_subclasse_servico
-    chave_primaria: [codigosubclasse]
+    origem_atual: 001_bnz_compras_gov.subclasse_servico
+    chave_primaria: [codigoSubclasse]
     classificacao: publico
     chaves: []
 

@@ -110,3 +110,24 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+
+  - name: subclasse_servico
+    description: >-
+      Camada Bronze das subclasses da hierarquia do catálogo de serviços do
+      Compras.gov.br. Preserva os registros retornados pela API, uma linha por
+      subclasse a cada ingestão, sem aplicação de regras de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: codigoSubclasse
+        description: Código da subclasse de serviço.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

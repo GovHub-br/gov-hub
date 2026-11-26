@@ -74,15 +74,6 @@ sources:
           classificacao: publico
           dag_ingestao: catalogo_material_grupo_classe_ingest_dag
 
-      - name: classe_servico
-        identifier: raw_classe_servico
-        description: >
-            Classes da hierarquia do catálogo de serviços. Granularidade: uma linha por
-            classe.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_servico_hierarquia_ingest_dag
-
       - name: contratacoes
         identifier: raw_contratacoes
         description: >
@@ -319,6 +310,15 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
+
+      - name: classe_servico
+        identifier: classe_servico
+        description: >
+            Classes da hierarquia do catálogo de serviços. Granularidade: uma linha por
+            classe.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_servico_hierarquia_ingest_dag
 
       - name: divisao_servico
         identifier: divisao_servico

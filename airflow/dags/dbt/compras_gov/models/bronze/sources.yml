@@ -289,15 +289,6 @@ sources:
           classificacao: publico
           dag_ingestao: catalogo_servico_hierarquia_ingest_dag
 
-      - name: uasg
-        identifier: raw_uasg
-        description: >
-            Unidades administrativas de serviços gerais. Uma linha por UASG.
-            Granularidade: um registro por código de UASG.
-        meta:
-          classificacao: publico
-          dag_ingestao: uasg_ingest_dag
-
       - name: und_medida_servico
         identifier: raw_und_medida_servico
         description: >
@@ -346,3 +337,12 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: orgao_ingest_dag
+
+      - name: uasg
+        identifier: uasg
+        description: >
+            Unidades administrativas de serviços gerais. Uma linha por UASG.
+            Granularidade: um registro por código de UASG.
+        meta:
+          classificacao: publico
+          dag_ingestao: uasg_ingest_dag

@@ -41,8 +41,6 @@ models:
       +materialized: table
       arp:
         +tags: ["duckdb"]
-      # organizacional divide a pasta: o órgão lê Parquet e vai ao DuckDB; a uasg
-      # ainda lê a raw relacional e segue no PostgreSQL.
+      # Órgão e UASG leem Parquet: a pasta inteira vai ao DuckDB.
       organizacional:
-        slv_orgao:
-          +tags: ["duckdb"]
+        +tags: ["duckdb"]

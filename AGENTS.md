@@ -589,7 +589,7 @@ O que está feito e o que não está, para você não redescobrir.
 - 23 DAGs de ingestão do Compras.gov.br gravando na zona raw com fan-out
   particionado.
 - Pacote dbt `compras_gov` (Silver: contratos, contratos_item, fornecedor,
-  orgao, uasg) e projeto `mgi` (Gold: contratos_por_orgao), executados por
+  slv_orgao, slv_uasg) e projeto `mgi` (Gold: contratos_por_orgao), executados por
   Cosmos.
 - Catálogo de chaves conformadas com gerador de modelos, mapa de cruzamento
   e validação no CI.
@@ -619,7 +619,11 @@ O que está feito e o que não está, para você não redescobrir.
   entidades `arp_item` e `arp_detalhes` ainda não são modeladas. O órgão é o
   segundo, e o primeiro com Silver tratada e chave conformada: Bronze
   `001_bnz_compras_gov.orgao` (modelo `orgao`) e Silver `002_slv_organizacional.orgao`
-  (modelo `slv_orgao`, uma linha por `co_orgao`). O padrão é o
+  (modelo `slv_orgao`, uma linha por `co_orgao`). A UASG é a terceira, no mesmo
+  molde: Bronze `001_bnz_compras_gov.uasg` (modelo `uasg`) e Silver
+  `002_slv_organizacional.uasg` (modelo `slv_uasg`, uma linha por `co_uasg`, com
+  `co_orgao` para ligar ao órgão); a pasta `silver/organizacional/` inteira tem a
+  tag `duckdb`. O padrão é o
   ADR-0022, que registra como pendente a conversão de
   `gov_bricks.bronze_parquet()` para `adapter.dispatch()` (exceção ao ADR-0011).
 - `catalogo/publicacao/mgi.yml`: o consumidor `mgi` tem `abrangencia: total`
@@ -630,13 +634,23 @@ O que está feito e o que não está, para você não redescobrir.
   que a publicação valida; não há validação genérica de `schema.yml` no CI.
 - CODEOWNERS tem as linhas de órgão (ipea, mir, mcid, minc) comentadas até os
   projetos migrarem.
-- Cinco Silvers do `compras_gov` ainda sem a sigla do
-  ADR-0023: `contratos`, `contratos_item`, `fornecedor`, `orgao` e `uasg`.
+- Três Silvers do `compras_gov` ainda sem a sigla do
+  ADR-0023: `contratos`, `contratos_item` e `fornecedor`.
   Estão em `LEGADO_SEM_PREFIXO`
   (`tests/unit/test_nomenclatura_modelos_dbt.py`), lista que só pode
   diminuir. Dívida: essas Silvers leem a raw direto por `source()`, sem
   Bronze materializada. Enquanto não migrarem, uma Bronze nova com um desses
   nomes no `compras_gov` colide com a Silver legada.
+- A Gold `contratos_por_orgao` está desvinculada da UASG: o `co_orgao` dela
+  vinha do join com a Silver da UASG, que migrou para o ramo DuckDB, e nada
+  ordena a `mgi_transform_dag` (PostgreSQL, 06:00) depois da
+  `duckdb_mgi_transform_dag` (agendada por asset). Até contratações migrar, a
+  coluna sai nula (`cast(null as varchar)`, sem `not_null`), e o recorte por
+  `co_orgao` do Superset e do relatório mensal não devolve linhas. Para religar,
+  é preciso primeiro decidir como a DAG do PostgreSQL espera o nó `duckdb`.
+  **Não é prioridade:** a lógica dessa Gold está em boa parte incorreta e ela
+  não precisa funcionar por ora. Quando uma mudança na Silver conflitar com
+  ela, a Silver prevalece; não adapte a Silver para manter a Gold de pé.
 - Renomear o schema raw para o padrão `001_bnz_<sistema>` do ADR-0010 quando
   os consumidores de BI puderem ser coordenados (hoje é `compras_gov`).
 

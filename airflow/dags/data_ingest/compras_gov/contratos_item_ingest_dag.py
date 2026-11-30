@@ -6,7 +6,7 @@ from airflow.sdk import dag, task
 
 from batching import chunked, limit_local
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import distinct_raw_values, write_raw
+from landing_zone import distinct_raw_values, write_raw, asset_raw
 
 SISTEMA = "compras_gov"
 BLOCK_SIZE = 50
@@ -20,14 +20,18 @@ default_args = {
 
 
 def _get_intervalo(context: dict) -> tuple[str, str]:
-    data_inicial = str(context["data_interval_start"].date())
-    data_final = str(context["data_interval_end"].date())
+    dag_run = context["dag_run"]
+    fallback = dag_run.logical_date or dag_run.run_after
+    data_interval_start = context.get("data_interval_start") or fallback
+    data_interval_end = context.get("data_interval_end") or fallback
+    data_inicial = str(data_interval_start.date())
+    data_final = str(data_interval_end.date())
     return data_inicial, data_final
 
 
 @dag(
     dag_id="contratos_item_ingest_dag",
-    schedule="0 5 * * *",
+    schedule=[asset_raw(SISTEMA, "orgao")],
     start_date=datetime(2024, 1, 1),
     catchup=False,
     default_args=default_args,

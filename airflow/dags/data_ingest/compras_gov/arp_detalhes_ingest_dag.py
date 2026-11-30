@@ -7,7 +7,7 @@ import polars as pl
 from airflow.sdk import dag, task
 
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import read_raw, write_raw
+from landing_zone import read_raw, write_raw, asset_raw
 
 SISTEMA = "compras_gov"
 
@@ -157,7 +157,7 @@ def _fetch_all_pages_strict(
 
 @dag(
     dag_id="arp_detalhes_ingest_dag",
-    schedule="0 7 * * *",
+    schedule=[asset_raw(SISTEMA, "arp_item")],
     start_date=datetime(2024, 1, 1),
     catchup=False,
     default_args=default_args,

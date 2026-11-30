@@ -6,7 +6,7 @@ from typing import Any
 from airflow.sdk import dag, task
 from batching import chunked
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import RawIndisponivel, distinct_raw_values, write_raw
+from landing_zone import RawIndisponivel, distinct_raw_values, write_raw, asset_raw
 
 SISTEMA = "compras_gov"
 BLOCK_SIZE = 100
@@ -90,7 +90,7 @@ def _consultar_preco(
 
 @dag(
     dag_id="pesquisa_preco_servico_ingest_dag",
-    schedule="0 3 * * 0",
+    schedule=[asset_raw(SISTEMA, "item_servico")],
     max_active_runs=1,
     start_date=datetime(2024, 1, 1),
     catchup=False,

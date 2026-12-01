@@ -91,11 +91,8 @@ def catalogo_material_natureza_despesa_dag() -> None:
         total_ingerido = sum(r["ingeridos"] for r in results)
         api_total = results[0]["api_total"] if results else 0
         if total_ingerido != api_total:
-            logging.warning(
-                "[%s] Divergência: ingeridos=%s api_total=%s",
-                ENDPOINT,
-                total_ingerido,
-                api_total,
+            raise RuntimeError(
+                f"[{ENDPOINT}] Divergência: ingeridos={total_ingerido} api_total={api_total}"
             )
         else:
             logging.info("[%s] Validação OK: ingeridos=%s", ENDPOINT, total_ingerido)

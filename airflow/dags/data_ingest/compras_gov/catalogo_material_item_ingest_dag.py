@@ -8,7 +8,7 @@ from airflow.sdk import dag, task
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
 from estado_catalogo import contar_inativos
-from landing_zone import COLUNA_INGESTAO, RawIndisponivel, read_raw, write_raw
+from landing_zone import COLUNA_INGESTAO, RawIndisponivel, read_raw, write_raw, asset_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -89,16 +89,13 @@ def catalogo_material_item_dag() -> None:
         total_ingerido = sum(r["ingeridos"] for r in results)
         api_total = results[0]["api_total"] if results else 0
         if total_ingerido != api_total:
-            logging.warning(
-                "[%s] Divergência: ingeridos=%s api_total=%s",
-                ENDPOINT,
-                total_ingerido,
-                api_total,
+            raise RuntimeError(
+                f"[{ENDPOINT}] Divergência: ingeridos={total_ingerido} api_total={api_total}"
             )
         else:
             logging.info("[%s] Validação OK: ingeridos=%s", ENDPOINT, total_ingerido)
 
-    @task.short_circuit
+    @task.short_circuit(ignore_downstream_trigger_rules=False)
     def faltam_inativos() -> bool:
         api = ClienteComprasGov()
         _, resp = api.request(
@@ -124,12 +121,16 @@ def catalogo_material_item_dag() -> None:
     trigger_inativos = TriggerDagRunOperator(
         task_id="trigger_inativos",
         trigger_dag_id=DAG_INATIVOS,
-        wait_for_completion=False,
+        wait_for_completion=True,
     )
+
+    @task(outlets=[asset_raw(SISTEMA, ENTIDADE)], trigger_rule="none_failed")
+    def end() -> None:
+        pass
 
     starts = get_page_starts()
     results = fetch_block.expand(pagina_inicio=starts)
-    validate(results) >> faltam_inativos() >> trigger_inativos
+    validate(results) >> faltam_inativos() >> trigger_inativos >> end()
 
 
 catalogo_material_item_dag()

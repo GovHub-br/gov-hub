@@ -5,7 +5,7 @@ from typing import Any
 from airflow.sdk import dag, task
 from batching import chunked, limit_local
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import distinct_raw_values, write_raw
+from landing_zone import distinct_raw_values, write_raw, asset_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -31,7 +31,7 @@ def _get_intervalo(context: dict) -> tuple[str, str]:
 
 @dag(
     dag_id="contratos_ingest_dag",
-    schedule="0 5 * * *",
+    schedule=[asset_raw(SISTEMA, "orgao")],
     start_date=datetime(2024, 1, 1),
     catchup=False,
     default_args=default_args,

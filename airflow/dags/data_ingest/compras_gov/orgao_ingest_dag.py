@@ -2,9 +2,9 @@ import logging
 import time
 from datetime import datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
-from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
-from airflow.sdk import dag, task
+from airflow.sdk import dag, get_current_context, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
@@ -33,10 +33,7 @@ default_args = {
     start_date=datetime(2024, 1, 1),
     catchup=False,
     default_args=default_args,
-    description=(
-        "Ingere órgãos da API do Compras.gov.br para a zona raw "
-        "e dispara a DAG de contratos."
-    ),
+    description="Ingere órgãos da API do Compras.gov.br para a zona raw.",
     tags=["sistema:compras_gov", "camada:raw", "dominio:organizacional"],
 )
 def orgao_dag() -> None:
@@ -87,7 +84,7 @@ def orgao_dag() -> None:
             )
         return {"registros": total_registros, "api_total": api_total}
 
-    @task
+    @task(outlets=[asset_raw(SISTEMA, ENTIDADE)])
     def validate(results: Any) -> None:
         results = list(results)
         total_registros = sum(result["registros"] for result in results)
@@ -104,21 +101,20 @@ def orgao_dag() -> None:
                 "[%s] Validação OK: total de registros=%s", ENDPOINT, total_registros
             )
 
-    trigger_contratos = TriggerDagRunOperator(
-        task_id="trigger_contratos",
-        trigger_dag_id="contratos_ingest_dag",
-        wait_for_completion=False,
-    )
+    @task.short_circuit
+    def eh_domingo() -> bool:
+        """Retorna True se a execução for de domingo, no horário de São Paulo."""
+        dag_run = get_current_context()["dag_run"]
+        data = dag_run.logical_date or dag_run.run_after
+        return data.astimezone(ZoneInfo("America/Sao_Paulo")).weekday() == 6
 
-    # Só roda depois de tudo: avisa a duckdb_<orgao>_transform_dag que a raw está
-    # completa. Lote que falha ou validação que reprova não dispara a transformação.
-    @task(outlets=[asset_raw(SISTEMA, ENTIDADE)])
-    def avisar_raw_completa() -> None:
-        logging.info("[%s] Raw de %s completa.", ENDPOINT, ENTIDADE)
+    @task(outlets=[asset_raw(SISTEMA, "orgao_semanal")])
+    def end() -> None:
+        pass
 
     starts = get_page_starts()
     results = fetch_block.expand(pagina_inicio=starts)
-    validate(results) >> trigger_contratos >> avisar_raw_completa()
+    validate(results) >> eh_domingo() >> end()
 
 
 orgao_dag()

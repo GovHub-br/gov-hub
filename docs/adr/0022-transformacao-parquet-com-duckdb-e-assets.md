@@ -36,8 +36,7 @@ expôs três problemas:
   `+contratos_por_orgao` nesse target terminou com `ERROR=4`.
 - **Ingestão e transformação rodavam no mesmo horário.** A Bronze lê todos os
   Parquets disponíveis no momento em que roda; disparada por cron junto com a
-  ingestão, ela pode capturar só parte dos lotes do dia. Os testes que comparam
-  Bronze e Silver passariam mesmo assim.
+  ingestão, ela pode capturar só parte dos lotes do dia.
 
 A decisão precisa ser tomada agora porque a ARP é só o primeiro domínio: os
 próximos que tiverem a raw em Parquet vão repetir o mesmo caminho. Sem um
@@ -93,9 +92,8 @@ como qualquer outra, e a lê por `ref()`: é o que põe a dependência no grafo 
 dbt e, com ela, a ordem das tasks do Cosmos. A exceção, por enquanto, é a chave
 conformada do ADR-0017. No DuckDB, o macro `gov_bricks.chave_conformada` falha
 nas chaves com `tamanho`, porque o `lpad` recebe o `BIGINT` de
-`greatest(length(...), <tamanho>)` e só aceita `INTEGER`; o teste do fluxo
-também não renderiza o macro. Até isso mudar, a Silver deste ramo não usa
-chave conformada.
+`greatest(length(...), <tamanho>)` e só aceita `INTEGER`. Até isso mudar, a
+Silver deste ramo não usa chave conformada.
 
 ### A tag `duckdb` separa os dois ramos
 
@@ -122,8 +120,8 @@ A DAG fica em `data_transform/<orgao>/duckdb_<orgao>_transform_dag.py`, no
 formato `{escopo}_{orgao}_transform_dag` do ADR-0018, com o recorte expresso
 pelo seletor `tag:duckdb`. Ela usa o mesmo projeto dbt do órgão, Cosmos e
 `TestBehavior.AFTER_EACH`. Também usa `should_detach_multiple_parents_tests`:
-os testes que comparam Silver e Bronze têm dois pais, e sem essa opção o Cosmos
-os rodaria junto com o teste da Bronze, antes de a Silver ser reconstruída.
+sem essa opção, um teste com dois pais, como um `relationships`, rodaria junto
+com o teste do primeiro pai, antes de o segundo ser reconstruído.
 
 Um domínio novo nesse modelo entra sem mudar o arquivo da DAG.
 
@@ -238,8 +236,7 @@ continua agendada pelo mesmo Asset de qualquer forma.
   faz.
 - Prós: não introduz Assets; segue o padrão que já existe.
 - Contras: a dependência fica implícita no relógio. Uma ingestão que atrase ou
-  falhe não impede a transformação de ler lotes parciais, e os testes Bronze ×
-  Silver não detectam isso.
+  falhe não impede a transformação de ler lotes parciais.
 
 ### Alternativa E: `AssetAll`, esperar todas as entidades
 
@@ -282,9 +279,8 @@ aceitável.
   modelo no target PostgreSQL leu, via `ref()`, a Silver construída pelo
   DuckDB.
 - **[Médio impacto]** A leitura da raw `object_storage` por um engine, risco
-  ativo do ADR-0021, passa a ser executada. Os testes unitários rodam a Bronze e
-  a Silver reais num DuckDB local, com o object storage emulado em disco. No
-  compose, ela depende de `RAW_BACKEND=object_storage`, e o CI não a exercita.
+  ativo do ADR-0021, passa a ser executada. No compose, ela depende de
+  `RAW_BACKEND=object_storage`, e o CI não a exercita.
 - **[Baixo impacto]** O DuckDB em memória dispensa arquivo local, volume e
   coordenação de lock.
 
@@ -355,17 +351,15 @@ Permanecem como riscos ativos:
     primeira Gold depender de uma Silver feita no DuckDB.
   - Avaliar a leitura incremental dos Parquets quando o volume crescer.
   - Fazer o gerador de modelos (`make modelo`) emitir o `.sql` e o `schema.yml`
-    da Bronze em Parquet e a Silver inicial deste ADR, que só renomeia e
-    declara os testes de contagem e de conteúdo. Hoje ele escreve só o
+    da Bronze em Parquet e da Silver, com os nomes das colunas em
+    snake_case. Hoje ele escreve só o
     `sources.yml` da Bronze; a Silver sai no formato com deduplicação, mas já lê
     a Bronze por `ref()` quando o arquivo dela existe. Essa Silver só projeta as
     colunas de chave e o `dt_ingest`, com o nome do catálogo e sem snake_case,
     e, nas entidades com `chaves:` no catálogo, chama
-    `gov_bricks.chave_conformada`, que falha no DuckDB: não passa no teste do
-    fluxo sem ajuste à mão.
+    `gov_bricks.chave_conformada`, que falha no DuckDB: exige ajuste à mão.
   - Fazer `gov_bricks.chave_conformada` funcionar no DuckDB (o tamanho do
-    `lpad` precisa ser `INTEGER`) e cobrir a chave conformada no teste do
-    fluxo.
+    `lpad` precisa ser `INTEGER`).
   - Decidir como um mesmo deployment alimenta os dois ramos: migrar as Silvers
     legadas para Bronze em Parquet ou permitir backend por entidade.
   - Pré-instalar as extensões `httpfs` e `postgres` do DuckDB na imagem, para

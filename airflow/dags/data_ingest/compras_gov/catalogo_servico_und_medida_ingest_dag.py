@@ -52,7 +52,9 @@ def catalogo_servico_und_medida_dag() -> None:
         _, resp = api.request(
             "GET", ENDPOINT, params={**PARAMS, "pagina": 1, "tamanhoPagina": PAGE_SIZE}
         )
-        total = resp.get("totalPaginas", 1) if isinstance(resp, dict) else 1
+        if not isinstance(resp, dict):
+            raise RuntimeError(f"A API não retornou resposta válida: {ENDPOINT}.")
+        total = resp.get("totalPaginas", 1)
         logging.info("[%s] Total de páginas: %s", ENDPOINT, total)
         return page_starts(total, BLOCK_SIZE)
 
@@ -70,7 +72,9 @@ def catalogo_servico_und_medida_dag() -> None:
                 params={**PARAMS, "pagina": pagina, "tamanhoPagina": PAGE_SIZE},
             )
             if not isinstance(resp, dict):
-                break
+                raise RuntimeError(
+                    f"A API não retornou resposta válida: {ENDPOINT}, página={pagina}."
+                )
             data = [r for r in resp.get("resultado", []) if r is not None]
             api_total = resp.get("totalRegistros", 0)
             if not data:
@@ -86,11 +90,8 @@ def catalogo_servico_und_medida_dag() -> None:
         total_ingerido = sum(r["ingeridos"] for r in results)
         api_total = results[0]["api_total"] if results else 0
         if total_ingerido != api_total:
-            logging.warning(
-                "[%s] Divergência: ingeridos=%s api_total=%s",
-                ENDPOINT,
-                total_ingerido,
-                api_total,
+            raise RuntimeError(
+                f"[{ENDPOINT}] Divergência: ingeridos={total_ingerido} api_total={api_total}"
             )
         else:
             logging.info("[%s] Validação OK: ingeridos=%s", ENDPOINT, total_ingerido)

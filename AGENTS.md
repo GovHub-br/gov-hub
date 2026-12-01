@@ -272,11 +272,10 @@ expressão no DuckDB para pegar isso. Depois:
 - Silver sobre Bronze modelada: crie `models/bronze/<entidade>.sql` antes de
   `make modelo --camada silver`. O gerador só lê a Bronze por `ref()` se o
   arquivo já existe; sem ele, a Silver sai com `source()` e a task dela não
-  espera a da Bronze. Sobre Bronze em Parquet, a Silver gerada não passa no
-  teste do fluxo sem ajuste: ela só projeta as colunas de chave e o
-  `dt_ingest`, com o nome que o catálogo dá a elas (em minúsculas, como
-  `codigoorgao`, nas entidades que vieram do warehouse) e sem snake_case.
-  Ajuste à mão como na receita da seção seguinte.
+  espera a da Bronze. Sobre Bronze em Parquet, a Silver gerada só projeta as
+  colunas de chave e o `dt_ingest`, com o nome que o catálogo dá a elas (em
+  minúsculas, como `codigoorgao`, nas entidades que vieram do warehouse) e sem
+  snake_case: ajuste à mão como na receita da seção seguinte.
 - Gold só cruza por ponte com `confiabilidade: total` ou `parcial`;
   `indicio` é proibido em Gold (ADR-0017).
 
@@ -306,21 +305,18 @@ dos arquivos de Bronze.
 4. Silver: `models/silver/<dominio>/slv_<entidade>.sql`, que vira a tabela
    `002_slv_<dominio>.<entidade>` (a sigla sai pelo `generate_alias_name` do
    pacote, ADR-0023; hoje só o `compras_gov` tem), com a pasta listada sob `silver:` no
-   `dbt_project.yml` do pacote com `+tags: ["duckdb"]`. Na Silver inicial
-   (só renomeia para snake_case), declare `gov_bricks.mesma_contagem` e
-   `gov_bricks.mesmo_conteudo_em_snake_case` com `comparar_com: ref("<entidade>")`.
+   `dbt_project.yml` do pacote com `+tags: ["duckdb"]`.
    Na Silver tratada (uma linha por chave, a de maior `dt_ingest`), mantenha
    todas as colunas da Bronze, com os mesmos tipos, só renomeadas para
    snake_case, e descarte a chave nula antes do `partition by`. Se o catálogo
    declara `chaves:` para a entidade, exponha também cada chave conformada
    (`gov_bricks.chave_conformada`), deduplique por ela e filtre a chave
    conformada nula, não a coluna crua: um código sem dígitos vira nulo na
-   normalização. Modelo: `silver/organizacional/slv_orgao.sql`. Não declare
-   `mesma_contagem` nem `mesmo_conteudo_em_snake_case`, que exigem as mesmas
-   linhas da Bronze; declare `not_null` em cada coluna da chave (na chave
-   conformada, quando a coluna tem uma), mais `unique`
-   (uma coluna) ou, no modelo, `gov_bricks.unicidade_composta` (várias), com os
-   argumentos sob `arguments:`:
+   normalização. Modelo: `silver/organizacional/slv_orgao.sql`. Declare
+   `not_null` em cada coluna da chave (na chave conformada, quando a coluna
+   tem uma), mais `unique` (uma coluna) ou, no modelo,
+   `gov_bricks.unicidade_composta` (várias), com os argumentos sob
+   `arguments:`:
    ```yaml
    data_tests:
      - gov_bricks.unicidade_composta:
@@ -328,20 +324,10 @@ dos arquivos de Bronze.
            colunas: [<coluna_a>, <coluna_b>]
    ```
    `make modelo --camada silver` gera a deduplicação, mas não renomeia para
-   snake_case nem filtra chave nula: ajuste à mão.
-5. Testes: uma amostra da entidade em `AMOSTRAS` de
-   `tests/unit/test_fluxo_bronze_parquet_dbt.py`. Se a Silver deduplica, a
-   amostra leva `chave`: as colunas que identificam o registro na fonte, com o
-   nome em camelCase do Parquet (`codigoOrgao`), e não o minúsculo que o
-   catálogo guarda nas entidades que vieram do warehouse (`codigoorgao`). A
-   chave não pode ser nula e não inclui `dt_ingest`. Chave do tipo "uma ou
-   outra" (ex.: `fornecedor`, com `cnpj` ou `cpf`) não é coberta pelo teste:
-   converse antes. Sem `chave`, o teste exige Silver inicial, que é o caso
-   quando nenhuma chave identifica o registro. Na Silver tratada, o teste roda o
-   `gov_bricks.chave_conformada` real, espera as chaves conformadas do catálogo
-   como colunas de texto a mais e confere que nenhuma sai nula. Os valores da
-   amostra são fixos por tipo (`VALORES`); chave de texto recebe dígitos. Os
-   demais testes percorrem os arquivos e já cobrem o domínio novo.
+   snake_case nem filtra chave nula: ajuste à mão. `dt_ingest` não entra na
+   chave. Chave do tipo "uma ou outra" (ex.: `fornecedor`, com `cnpj` ou
+   `cpf`) ou entidade sem chave que identifique o registro não cabe nesta
+   receita, que pede `not_null` em cada coluna da chave: converse antes.
 
 ### Novo sistema estruturante
 
@@ -489,8 +475,8 @@ Cada item abaixo já quebrou algo. Os comentários no código explicam mais.
   não `chave_conformada`.
 - `test_behavior=AFTER_EACH`: o teste roda logo após cada modelo, então um
   defeito na Silver para o ramo antes da Gold.
-- Teste que dá `ref()` em dois modelos (ex. `gov_bricks.mesma_contagem`
-  entre Silver e Bronze) entra, no `AFTER_EACH`, no `.test` do primeiro
+- Teste que dá `ref()` em dois modelos (ex. um `relationships`) entra, no
+  `AFTER_EACH`, no `.test` do primeiro
   modelo, antes de o segundo ser reconstruído. Na primeira execução a tabela
   nem existe; nas seguintes, o teste compara com a versão anterior. Use
   `RenderConfig(should_detach_multiple_parents_tests=True)`, que move esses

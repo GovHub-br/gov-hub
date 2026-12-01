@@ -86,10 +86,10 @@ class TestGrafoDbtRenderizado:
         dag = dagbag.dags["mgi_transform_dag"]
         tasks = {t.task_id for t in dag.tasks}
 
-        # (O órgão roda no ramo DuckDB, não neste grafo.)
+        # (Órgão e UASG rodam no ramo DuckDB, não neste grafo.)
         # A Silver do pacote compras_gov e a Gold do próprio MGI, cada modelo
         # como sua própria task.
-        for modelo in ("contratos", "uasg", "contratos_por_orgao"):
+        for modelo in ("contratos", "fornecedor", "contratos_por_orgao"):
             assert any(
                 t.startswith(modelo) for t in tasks
             ), f"modelo '{modelo}' não virou task: {sorted(tasks)}"
@@ -149,8 +149,9 @@ class TestSeparacaoPostgresDuckdb:
                 assert "duckdb" in _no(task)["tags"], task.task_id
 
     def test_testes_com_dois_pais_rodam_depois_de_todos(self, dagbag, orgao) -> None:
-        """Os que comparam Silver e Bronze: rodar junto com o teste da Bronze
-        compararia a Bronze nova com a Silver da execução anterior."""
+        """Testes com dois pais, como um `relationships`: rodar junto com o teste
+        do primeiro pai compararia a versão nova dele com a do outro pai da
+        execução anterior."""
         dag = dagbag.dags[f"duckdb_{orgao}_transform_dag"]
         run = {
             _no(t)["unique_id"]: t.task_id for t in dag.tasks if t.task_id.endswith("run")

@@ -2,8 +2,9 @@ import logging
 import time
 from datetime import datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
-from airflow.sdk import dag, task
+from airflow.sdk import dag, get_current_context, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
@@ -100,9 +101,20 @@ def orgao_dag() -> None:
                 "[%s] Validação OK: total de registros=%s", ENDPOINT, total_registros
             )
 
+    @task.short_circuit
+    def eh_domingo() -> bool:
+        """Retorna True se a execução for de domingo, no horário de São Paulo."""
+        dag_run = get_current_context()["dag_run"]
+        data = dag_run.logical_date or dag_run.run_after
+        return data.astimezone(ZoneInfo("America/Sao_Paulo")).weekday() == 6
+
+    @task(outlets=[asset_raw(SISTEMA, "orgao_semanal")])
+    def end() -> None:
+        pass
+
     starts = get_page_starts()
     results = fetch_block.expand(pagina_inicio=starts)
-    validate(results)
+    validate(results) >> eh_domingo() >> end()
 
 
 orgao_dag()

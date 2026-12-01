@@ -230,15 +230,6 @@ sources:
           classificacao: pessoal
           dag_ingestao: pesquisa_preco_material_ingest_dag
 
-      - name: pesquisa_preco_servico
-        identifier: raw_pesquisa_preco_servico
-        description: >
-            Registros de preços consultados para itens do catálogo de serviços
-            Granularidade: uma linha por registro de preço de serviço.
-        meta:
-          classificacao: pessoal
-          dag_ingestao: pesquisa_preco_servico_ingest_dag
-
       - name: pgc_agregacao
         identifier: raw_pgc_agregacao
         description: >
@@ -346,3 +337,12 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
+
+      - name: pesquisa_preco_servico
+        identifier: pesquisa_preco_servico
+        description: >
+            Registros de preços consultados para itens do catálogo de serviços
+            Granularidade: uma linha por registro de preço de serviço.
+        meta:
+          classificacao: pessoal
+          dag_ingestao: pesquisa_preco_servico_ingest_dag

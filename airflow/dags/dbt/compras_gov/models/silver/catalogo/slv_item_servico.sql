@@ -3,9 +3,10 @@
 -- materialização e a tag `duckdb` vêm de dbt_project.yml. A tag leva este nó para a
 -- duckdb_<orgao>_transform_dag, no target prod_duckdb, porque a Bronze lê Parquet.
 -- Silver tratada: a Bronze acumula uma linha por serviço a cada ingestão; aqui fica a de
--- maior dt_ingest de cada código. Colunas e tipos da Bronze, só renomeados para
--- snake_case. Sem desempate no row_number: nos dados observados, cada serviço aparece uma
--- vez por ingestão e não muda de conteúdo entre ingestões. Nos lotes em que
+-- maior dt_ingest de cada código. Colunas da Bronze, na mesma ordem, renomeadas para
+-- snake_case; data_hora_atualizacao é convertida do texto ISO para timestamp (ver
+-- schema.yml). Sem desempate no row_number: nos dados observados, cada serviço aparece
+-- uma vez por ingestão e não muda de conteúdo entre ingestões. Nos lotes em que
 -- codigoSubclasse e nomeSubclasse vêm todos nulos, o Parquet os grava como INT32; o
 -- union_by_name da Bronze os resolve para BIGINT e VARCHAR.
 with
@@ -26,7 +27,7 @@ with
             "codigoCpc" as codigo_cpc,
             "exclusivoCentralCompras" as exclusivo_central_compras,
             "statusServico" as status_servico,
-            "dataHoraAtualizacao" as data_hora_atualizacao,
+            cast("dataHoraAtualizacao" as timestamp) as data_hora_atualizacao,
             dt_ingest,
             row_number() over (partition by "codigoServico" order by dt_ingest desc) as nu_versao
         from {{ ref("item_servico") }}

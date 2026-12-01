@@ -30,7 +30,10 @@ models:
           A ingestão só traz seções ativas, então uma seção inativada na origem mantém o último valor.
         meta: {classificacao: publico}
       - name: data_hora_atualizacao
-        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        description: >-
+          Data e hora da última atualização na origem, convertida do texto ISO da fonte para
+          timestamp sem fuso, sem alterar o horário. A fonte não informa o fuso e corta os
+          zeros finais da fração de segundo, que chega com 4 a 6 dígitos.
         meta: {classificacao: publico}
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
@@ -78,7 +81,10 @@ models:
           A ingestão só traz divisões ativas, então uma divisão inativada na origem mantém o último valor.
         meta: {classificacao: publico}
       - name: data_hora_atualizacao
-        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        description: >-
+          Data e hora da última atualização na origem, convertida do texto ISO da fonte para
+          timestamp sem fuso, sem alterar o horário. A fonte não informa o fuso e corta os
+          zeros finais da fração de segundo, que chega com 4 a 6 dígitos.
         meta: {classificacao: publico}
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
@@ -100,8 +106,9 @@ models:
     columns:
       - name: nome_secao
         description: >-
-          Nome da seção do grupo. Vem nula em todas as ingestões observadas;
-          o DuckDB lê a coluna, sem valor, como INTEGER.
+          Nome da seção do grupo. Vem nula em todas as ingestões observadas. Sem valor, o
+          DuckDB a lê na Bronze como INTEGER; a Silver a converte para texto, como os demais
+          nomes, para que o tipo não mude se a fonte passar a preenchê-la.
         meta: {classificacao: publico}
       - name: codigo_divisao
         description: Código da divisão à qual o grupo pertence.
@@ -131,7 +138,10 @@ models:
           A ingestão só traz grupos ativos, então um grupo inativado na origem mantém o último valor.
         meta: {classificacao: publico}
       - name: data_hora_atualizacao
-        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        description: >-
+          Data e hora da última atualização na origem, convertida do texto ISO da fonte para
+          timestamp sem fuso, sem alterar o horário. A fonte não informa o fuso e corta os
+          zeros finais da fração de segundo, que chega com 4 a 6 dígitos.
         meta: {classificacao: publico}
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
@@ -178,7 +188,10 @@ models:
           ingestão em que a classe apareceu. O valor varia entre classes do mesmo grupo.
         meta: {classificacao: publico}
       - name: data_hora_atualizacao
-        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        description: >-
+          Data e hora da última atualização na origem, convertida do texto ISO da fonte para
+          timestamp sem fuso, sem alterar o horário. A fonte não informa o fuso e corta os
+          zeros finais da fração de segundo, que chega com 4 a 6 dígitos.
         meta: {classificacao: publico}
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
@@ -226,7 +239,10 @@ models:
           A ingestão só traz subclasses ativas, então uma subclasse inativada na origem mantém o último valor.
         meta: {classificacao: publico}
       - name: data_hora_atualizacao
-        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        description: >-
+          Data e hora da última atualização na origem, convertida do texto ISO da fonte para
+          timestamp sem fuso, sem alterar o horário. A fonte não informa o fuso e corta os
+          zeros finais da fração de segundo, que chega com 4 a 6 dígitos.
         meta: {classificacao: publico}
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
@@ -315,7 +331,11 @@ models:
         description: Nome do serviço, como informado pela fonte.
         meta: {classificacao: publico}
       - name: codigo_cpc
-        description: Código CPC do serviço, como informado pela fonte.
+        description: >-
+          Código CPC do nível mais detalhado em que o serviço foi classificado, como
+          informado pela fonte: 3 dígitos indicam grupo; 4, classe; 5, subclasse. O nível
+          se lê pelo tamanho do número (a coluna é numérica). Normalmente coincide com o
+          código do nível mais fundo preenchido (subclasse, classe ou grupo).
         meta: {classificacao: publico}
       - name: exclusivo_central_compras
         description: Indicador exclusivoCentralCompras do serviço, como informado pela fonte.
@@ -325,7 +345,10 @@ models:
           Situação do serviço na última ingestão em que apareceu (verdadeiro quando ativo).
         meta: {classificacao: publico}
       - name: data_hora_atualizacao
-        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        description: >-
+          Data e hora da última atualização na origem, convertida do texto ISO da fonte para
+          timestamp sem fuso, sem alterar o horário. A fonte não informa o fuso e corta os
+          zeros finais da fração de segundo, que chega com 4 a 6 dígitos.
         meta: {classificacao: publico}
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.

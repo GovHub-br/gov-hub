@@ -301,8 +301,9 @@ entidades:
     descricao: >-
       Associação entre os serviços do catálogo e as naturezas de despesa sob
       as quais o serviço é empenhado. Não é um cadastro de naturezas de
-      despesa: a mesma natureza aparece em vários serviços, e a origem repete
-      pares sem deduplicar.
+      despesa: a mesma natureza aparece em vários serviços, e a origem pode
+      repetir pares (não observado nos dados locais); a Silver deduplica pelo
+      par, mantendo o de maior dt_ingest.
     granularidade: uma linha por associação entre serviço e natureza de despesa
     dominio: catalogo
     dag: catalogo_servico_natureza_despesa_ingest_dag

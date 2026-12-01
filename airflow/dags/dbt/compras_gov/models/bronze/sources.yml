@@ -313,9 +313,10 @@ sources:
         description: >
             Associação entre os serviços do catálogo e as naturezas de despesa sob as
             quais o serviço é empenhado. Não é um cadastro de naturezas de despesa: a
-            mesma natureza aparece em vários serviços, e a origem repete pares sem
-            deduplicar. Granularidade: uma linha por associação entre serviço e natureza
-            de despesa.
+            mesma natureza aparece em vários serviços, e a origem pode repetir pares
+            (não observado nos dados locais); a Silver deduplica pelo par, mantendo o de
+            maior dt_ingest. Granularidade: uma linha por associação entre serviço e
+            natureza de despesa.
         meta:
           classificacao: publico
           dag_ingestao: catalogo_servico_natureza_despesa_ingest_dag

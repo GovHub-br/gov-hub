@@ -41,3 +41,7 @@ models:
       +materialized: table
       arp:
         +tags: ["duckdb"]
+      # Tag por modelo: a contratos_item legada divide a pasta e segue no PostgreSQL.
+      contratacoes:
+        slv_contratos:
+          +tags: ["duckdb"]

@@ -111,7 +111,7 @@ def contratos_dag() -> None:
             "orgaos_processados": len(codigos_orgao),
         }
 
-    @task
+    @task(outlets=[asset_raw(SISTEMA, "contratos")])
     def validate(results: Any) -> None:
         total_registros = sum(result["registros"] for result in results)
         api_total = sum(result["api_total"] for result in results)

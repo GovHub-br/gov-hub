@@ -1,61 +1,177 @@
 version: 2
 
 models:
-  - name: contratos
-    description: >
-      Contratos administrativos por órgão. Uma linha por contrato de uma unidade
-      gestora com um fornecedor. Granularidade: uma linha por unidade gestora,
-      número de contrato e fornecedor.
+  - name: slv_contratos
+    description: >-
+      Contratos do Compras.gov.br, que também traz empenhos (codigo_tipo 99) na
+      mesma consulta. A Bronze acumula uma linha por contrato a cada ingestão; esta
+      Silver mantém a mais recente (maior dt_ingest) de cada unidade gestora,
+      número de contrato e fornecedor, e descarta registros com qualquer dessas
+      três colunas nula. Granularidade: uma linha por unidade gestora, número de
+      contrato e fornecedor.
     meta:
       owner: "@GovHub-br/oss"
       sistema_origem: compras_gov
       camada: silver
-      classificacao: publico
+      classificacao: pessoal
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [codigo_unidade_gestora, numero_contrato, ni_fornecedor]
     columns:
-      - name: co_uasg
-        description: >
-            Código da UASG. Unidade Administrativa de Serviços Gerais — unidade que
-            executa compras e contratos no SIASG/Compras.gov.br. Subordinada a um órgão
-            (co_orgao). Normalizada a partir da coluna de origem 'codigounidadegestora'.
-        meta:
-          classificacao: publico
+      - name: codigo_orgao
+        description: Código do órgão da unidade gestora, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: nome_orgao
+        description: Nome do órgão da unidade gestora, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_unidade_gestora
+        description: >-
+          Código da unidade gestora (UASG) do contrato; parte da chave. Texto de 6
+          dígitos, com o zero à esquerda preservado.
+        meta: {classificacao: publico}
         data_tests:
           - not_null
-      - name: nu_ni
-        description: >
-            Número de inscrição do fornecedor. Identificador do fornecedor no
-            Compras.gov.br. Não é um tipo único: pode ser CNPJ (14 dígitos), CPF (11
-            dígitos) ou UASG (6 dígitos, quando o fornecedor é um órgão público). Cruzar
-            por nu_ni sem antes decidir o tipo é a origem mais comum de junção incorreta
-            entre compras e cadastros externos — use as pontes declaradas abaixo.
-            Normalizada a partir da coluna de origem 'nifornecedor'.
-        meta:
-          classificacao: publico
+      - name: nome_unidade_gestora
+        description: Nome da unidade gestora do contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_unidade_gestora_origem_contrato
+        description: Código da unidade gestora de origem do contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: nome_unidade_gestora_origem_contrato
+        description: Nome da unidade gestora de origem do contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: receita_despesa
+        description: Indicador receitaDespesa do contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: numero_contrato
+        description: >-
+          Número do contrato na unidade gestora; parte da chave. Texto, com dois
+          formatos nos dados observados.
+        meta: {classificacao: publico}
         data_tests:
           - not_null
-      - name: codigounidadegestora
-        description: >
-            PREENCHER: o que a coluna 'codigounidadegestora' significa, na origem
-            compras_gov.raw_contratos.
-        meta:
-          classificacao: publico
-      - name: numerocontrato
-        description: >
-            PREENCHER: o que a coluna 'numerocontrato' significa, na origem
-            compras_gov.raw_contratos.
-        meta:
-          classificacao: publico
-      - name: nifornecedor
-        description: >
-            PREENCHER: o que a coluna 'nifornecedor' significa, na origem
-            compras_gov.raw_contratos.
-        meta:
-          classificacao: publico
+      - name: codigo_unidade_realizadora_compra
+        description: Código da unidade que realizou a compra, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: nome_unidade_realizadora_compra
+        description: Nome da unidade que realizou a compra, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: numero_compra
+        description: Número da compra associada ao contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_modalidade_compra
+        description: Código da modalidade da compra, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: nome_modalidade_compra
+        description: Nome da modalidade da compra, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_tipo
+        description: >-
+          Código do tipo do registro, como informado pela fonte. O código 99 marca
+          empenhos, que vêm na mesma consulta dos contratos.
+        meta: {classificacao: publico}
+      - name: nome_tipo
+        description: Nome do tipo do registro, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_categoria
+        description: >-
+          Código da categoria, como informado pela fonte. Código e nome da categoria
+          não se correspondem 1:1 nos dados observados.
+        meta: {classificacao: publico}
+      - name: nome_categoria
+        description: >-
+          Nome da categoria, como informado pela fonte. Código e nome da categoria
+          não se correspondem 1:1 nos dados observados.
+        meta: {classificacao: publico}
+      - name: codigo_subcategoria
+        description: >-
+          Código da subcategoria, em VARCHAR por cast explícito. Nulo em todas as
+          ingestões observadas e lido como INTEGER pela Bronze; o cast mantém o tipo
+          estável quando a API passar a preenchê-lo.
+        meta: {classificacao: publico}
+      - name: nome_subcategoria
+        description: >-
+          Nome da subcategoria, em VARCHAR por cast explícito. Nulo em todas as
+          ingestões observadas e lido como INTEGER pela Bronze; o cast mantém o tipo
+          estável quando a API passar a preenchê-lo.
+        meta: {classificacao: publico}
+      - name: ni_fornecedor
+        description: >-
+          Número de inscrição do fornecedor; parte da chave. Texto; nos dados
+          observados só apareceu CNPJ de 14 dígitos, alguns com zero à esquerda
+          preservado.
+        meta: {classificacao: pessoal}
+        data_tests:
+          - not_null
+      - name: nome_razao_social_fornecedor
+        description: Nome ou razão social do fornecedor, como informado pela fonte.
+        meta: {classificacao: pessoal}
+      - name: processo
+        description: Processo do contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: objeto
+        description: Objeto do contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: informacoes_complementares
+        description: Informações complementares do contrato, como informadas pela fonte.
+        meta: {classificacao: publico}
+      - name: data_vigencia_inicial
+        description: Data de início da vigência, preservada como texto, como recebida.
+        meta: {classificacao: publico}
+      - name: data_vigencia_final
+        description: Data de fim da vigência, preservada como texto, como recebida.
+        meta: {classificacao: publico}
+      - name: valor_global
+        description: Valor global do contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: numero_parcelas
+        description: Número de parcelas do contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: valor_parcela
+        description: Valor da parcela, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: valor_acumulado
+        description: Valor acumulado do contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: total_despesas_acessorias
+        description: >-
+          Total de despesas acessórias, em DOUBLE por cast explícito, como os demais
+          valores. Nulo em todas as ingestões observadas e lido como INTEGER pela
+          Bronze; o cast mantém o tipo estável quando a API passar a preenchê-lo.
+        meta: {classificacao: publico}
+      - name: data_hora_inclusao
+        description: Data e hora de inclusão na origem, preservadas como texto, como recebidas.
+        meta: {classificacao: publico}
+      - name: numero_controle_pncp_contrato
+        description: Número de controle do contrato no PNCP, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: numero_controle_pncp_compra
+        description: Número de controle da compra no PNCP, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: id_compra
+        description: Identificador da compra associada ao contrato, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: data_hora_exclusao
+        description: >-
+          Data e hora de exclusão na origem, em VARCHAR por cast explícito, como as
+          demais datas. Nula em todas as ingestões observadas e lida como INTEGER pela
+          Bronze; o cast mantém o tipo estável quando a API passar a preenchê-la.
+        meta: {classificacao: publico}
+      - name: contrato_excluido
+        description: Indicador de contrato excluído na origem, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: unidades_requisitantes
+        description: >-
+          Unidades requisitantes do contrato, como texto informado pela fonte, em
+          VARCHAR por cast explícito: num lote em que veio toda nula, o Parquet a gravou
+          como INTEGER. Tem nulos e strings vazias, e o cast preserva os dois.
+        meta: {classificacao: publico}
       - name: dt_ingest
-        description: >
-            Data e hora em que o registro foi gravado na Bronze pela DAG de ingestão.
-        meta:
-          classificacao: publico
+        description: >-
+          Marca de ingestão da versão mantida, preservada da Bronze sem conversão de
+          tipo. Uma por lote de ingestão.
+        meta: {classificacao: publico}
   - name: contratos_item
     description: >
       Itens dos contratos administrativos. Granularidade: uma linha por item de um

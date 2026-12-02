@@ -81,8 +81,8 @@ entidades:
     granularidade: uma linha por unidade gestora, número de contrato e fornecedor
     dominio: contratacoes
     dag: contratos_ingest_dag
-    origem_atual: compras_gov.raw_contratos
-    chave_primaria: [codigounidadegestora, numerocontrato, nifornecedor]
+    origem_atual: 001_bnz_compras_gov.contratos
+    chave_primaria: [codigoUnidadeGestora, numeroContrato, niFornecedor]
     classificacao: publico
     chaves:
       - chave: co_uasg

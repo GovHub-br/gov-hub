@@ -118,7 +118,7 @@ class TestClassificacaoDosModelos:
 
     def test_encontra_modelo_em_pacote_importado(self) -> None:
         """A Silver vem do pacote do sistema, não do projeto do órgão."""
-        modelo = dbt_meta.carregar_modelo("mgi", "silver/contratacoes/contratos")
+        modelo = dbt_meta.carregar_modelo("mgi", "silver/contratacoes/slv_contratos")
         assert modelo is not None and modelo.projeto == "compras_gov"
 
     def test_modelo_inexistente_devolve_none(self) -> None:

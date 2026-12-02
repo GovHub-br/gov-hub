@@ -92,16 +92,6 @@ sources:
           classificacao: publico
           dag_ingestao: contratacoes_ingest_dag
 
-      - name: contratos
-        identifier: raw_contratos
-        description: >
-            Contratos administrativos por órgão. Uma linha por contrato de uma unidade
-            gestora com um fornecedor. Granularidade: uma linha por unidade gestora,
-            número de contrato e fornecedor.
-        meta:
-          classificacao: publico
-          dag_ingestao: contratos_ingest_dag
-
       - name: contratos_item
         identifier: raw_contratos_item
         description: >
@@ -346,3 +336,13 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
+
+      - name: contratos
+        identifier: contratos
+        description: >
+            Contratos administrativos por órgão. Uma linha por contrato de uma unidade
+            gestora com um fornecedor. Granularidade: uma linha por unidade gestora,
+            número de contrato e fornecedor.
+        meta:
+          classificacao: publico
+          dag_ingestao: contratos_ingest_dag

@@ -7,7 +7,7 @@ from airflow.sdk import dag, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import write_raw
+from landing_zone import asset_raw, write_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -15,12 +15,11 @@ BLOCK_SIZE = 15
 
 ENDPOINT = "/modulo-fornecedor/1_consultarFornecedor"
 ENTIDADE = "fornecedor"
-# Sem chave primária: o endpoint não expõe número de inscrição único — o
-# documento chega em `cnpj` ou em `cpf`, exatamente um dos dois por linha. Nenhuma
-# das duas serve como PK no Postgres (PK exige NOT NULL), e o par (cnpj, cpf) só
-# é único porque um dos lados é nulo. A Bronze fica append-only, fiel à fonte
-# (ADR-0006), e a deduplicação por (cnpj, cpf) acontece no Silver — ver
-# catalogo/sistemas/compras_gov.yml.
+# Sem chave primária: o endpoint não expõe número de inscrição único. O documento
+# chega em `cnpj` (pessoa jurídica) ou em `cpf` (pessoa física, mascarado na fonte),
+# e há linhas sem nenhum dos dois; nenhuma das colunas serve de PK. A raw fica
+# append-only (ADR-0021), fiel à fonte (ADR-0006), e a Silver `slv_fornecedor`
+# deduplica por `cnpj`, só pessoa jurídica — ver catalogo/sistemas/compras_gov.yml.
 PARAMS = {"ativo": "true"}
 
 default_args = {
@@ -94,7 +93,7 @@ def fornecedor_dag() -> None:
 
         return {"ingeridos": ingeridos, "api_total": api_total}
 
-    @task
+    @task(outlets=[asset_raw(SISTEMA, ENTIDADE)])
     def validate(results: Any) -> None:
         total_ingerido = sum(r["ingeridos"] for r in results)
         api_total = results[0]["api_total"] if results else 0

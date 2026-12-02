@@ -120,19 +120,6 @@ sources:
           classificacao: publico
           dag_ingestao: catalogo_servico_hierarquia_ingest_dag
 
-      - name: fornecedor
-        identifier: raw_fornecedor
-        description: >
-            Fornecedores ativos no Compras.gov.br. O cadastro já identifica cada
-            fornecedor pelo documento, em duas colunas distintas — CNPJ para pessoa
-            jurídica, CPF para pessoa física. Não existe aqui uma coluna única de número
-            de inscrição (nu_ni): esta entidade expõe as chaves finais diretamente, sem
-            precisar das pontes de nu_ni. Granularidade: um registro por fornecedor
-            ativo, identificado por CNPJ ou CPF.
-        meta:
-          classificacao: pessoal
-          dag_ingestao: fornecedor_ingest_dag
-
       - name: grupo_material
         identifier: raw_grupo_material
         description: >
@@ -346,3 +333,16 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
+
+      - name: fornecedor
+        identifier: fornecedor
+        description: >
+            Fornecedores do Compras.gov.br, consultados com ativo=true. O documento vem
+            em duas colunas — cnpj para pessoa jurídica, cpf (mascarado na fonte) para
+            pessoa física —, e há linhas sem nenhum dos dois. Não existe coluna única de
+            número de inscrição (nu_ni). A Silver slv_fornecedor só tem pessoa jurídica,
+            uma linha por cnpj. Granularidade: uma linha por fornecedor retornado pela
+            API em cada ingestão.
+        meta:
+          classificacao: pessoal
+          dag_ingestao: fornecedor_ingest_dag

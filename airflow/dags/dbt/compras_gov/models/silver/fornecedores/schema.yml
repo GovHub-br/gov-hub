@@ -1,55 +1,101 @@
 version: 2
 
 models:
-  - name: fornecedor
-    description: >
-      Fornecedores ativos no Compras.gov.br. O cadastro já identifica cada
-      fornecedor pelo documento, em duas colunas distintas — CNPJ para pessoa
-      jurídica, CPF para pessoa física. Não existe aqui uma coluna única de número
-      de inscrição (nu_ni): esta entidade expõe as chaves finais diretamente, sem
-      precisar das pontes de nu_ni. Granularidade: um registro por fornecedor
-      ativo, identificado por CNPJ ou CPF.
+  - name: slv_fornecedor
+    description: >-
+      Fornecedores pessoa jurídica do Compras.gov.br: a versão mais recente de
+      cada cnpj (maior dt_ingest entre as ingestões presentes na Bronze), sem
+      histórico. Linhas sem cnpj (pessoa física ou sem documento) ficam de fora.
+      Mantém as colunas da Bronze em snake_case, com os mesmos tipos, exceto as
+      listas socios e linhasFornecimento, que ficam em JSON na Bronze, e cpf, que
+      não vem preenchido em nenhuma linha com cnpj (observado nos dados locais).
     meta:
       owner: "@GovHub-br/oss"
       sistema_origem: compras_gov
       camada: silver
       classificacao: pessoal
     columns:
-      - name: nu_cnpj
-        description: >
-            CNPJ. Cadastro Nacional da Pessoa Jurídica, sem máscara. Chave de cruzamento
-            entre fornecedores, contratados e cadastros externos de pessoa jurídica.
-            Normalizada a partir da coluna de origem 'cnpj'. Nulo quando o fornecedor é
-            pessoa física; nesse caso o documento está em cpf.
+      - name: ativo
+        description: >-
+          Indicador de fornecedor ativo, como veio da fonte. A ingestão consulta só ativo=true; a Silver não filtra. Observado nos dados locais: verdadeiro em todas as linhas.
         meta:
           classificacao: publico
-        # sem teste not_null: chave opcional nesta entidade — nula em parte das linhas
-        # (ver catalogo/sistemas/).
-      - name: nu_cpf
-        description: >
-            CPF. Cadastro de Pessoa Física, sem máscara. Identifica uma pessoa natural
-            e, por isso, é dado pessoal sob a LGPD mesmo quando aparece em base de
-            origem pública. Normalizada a partir da coluna de origem 'cpf'. Preenchido
-            apenas para fornecedor pessoa física — dado pessoal sob a LGPD, ainda que a
-            origem seja pública (ADR-0013). Nulo para pessoa jurídica.
-        meta:
-          classificacao: pessoal
-        # sem teste not_null: chave opcional nesta entidade — nula em parte das linhas
-        # (ver catalogo/sistemas/).
       - name: cnpj
-        description: >
-            PREENCHER: o que a coluna 'cnpj' significa, na origem
-            compras_gov.raw_fornecedor.
+        description: >-
+          CNPJ do fornecedor, como veio da fonte. Chave desta Silver: não nulo e único. Observado nos dados locais: 14 dígitos, com zeros à esquerda.
         meta:
           classificacao: pessoal
-      - name: cpf
-        description: >
-            PREENCHER: o que a coluna 'cpf' significa, na origem
-            compras_gov.raw_fornecedor.
+        # Classificação pendente de decisão (publico ou pessoal); pessoal até lá, como no modelo anterior.
+        data_tests:
+          - not_null
+          - unique
+      - name: nome_razao_social_fornecedor
+        description: >-
+          Razão social do fornecedor, como veio da fonte. Em empresário individual pode conter o nome de uma pessoa.
+        meta:
+          classificacao: pessoal
+      - name: nome_fantasia
+        description: >-
+          Nome fantasia do fornecedor, como veio da fonte; nulo quando a fonte não informa.
+        meta:
+          classificacao: publico
+      - name: uf_sigla
+        description: >-
+          Sigla da UF do fornecedor, como veio da fonte; a Silver não valida.
+        meta:
+          classificacao: publico
+      - name: nome_municipio
+        description: >-
+          Município do fornecedor, como veio da fonte.
+        meta:
+          classificacao: publico
+      - name: codigo_cnae
+        description: >-
+          Código CNAE da atividade principal, no tipo da Bronze (inteiro): o zero à esquerda se perde. Observado nos dados locais: 6 ou 7 dígitos.
+        meta:
+          classificacao: publico
+      - name: nome_cnae
+        description: >-
+          Descrição da atividade CNAE principal, como veio da fonte.
+        meta:
+          classificacao: publico
+      - name: natureza_juridica_codigo_rfb
+        description: >-
+          Código da natureza jurídica na Receita Federal, no tipo da Bronze (inteiro). Observado nos dados locais: 4 dígitos.
+        meta:
+          classificacao: publico
+      - name: natureza_juridica_nome
+        description: >-
+          Descrição da natureza jurídica, como veio da fonte.
+        meta:
+          classificacao: publico
+      - name: porte_empresa_id
+        description: >-
+          Código do porte da empresa, como veio da fonte; a descrição está em porte_empresa_nome.
+        meta:
+          classificacao: publico
+      - name: porte_empresa_nome
+        description: >-
+          Descrição do porte da empresa, como veio da fonte.
+        meta:
+          classificacao: publico
+      - name: status_habilitacao_geral
+        description: >-
+          Situação de habilitação geral do fornecedor, como veio da fonte; significado não documentado. Observado nos dados locais: Sim ou Não.
+        meta:
+          classificacao: publico
+      - name: email
+        description: >-
+          E-mail de contato do fornecedor, como veio da fonte; a Silver não valida nem normaliza.
+        meta:
+          classificacao: pessoal
+      - name: telefone
+        description: >-
+          Telefone de contato do fornecedor, como veio da fonte; a Silver não normaliza.
         meta:
           classificacao: pessoal
       - name: dt_ingest
-        description: >
-            Data e hora em que o registro foi gravado na Bronze pela DAG de ingestão.
+        description: >-
+          Marca de ingestão da versão escolhida para o cnpj, como texto, como veio da Bronze.
         meta:
           classificacao: publico

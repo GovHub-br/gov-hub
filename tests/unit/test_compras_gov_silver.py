@@ -78,7 +78,7 @@ def test_cada_silver_fica_no_schema_do_proprio_dominio(arquivo):
 
 def test_silvers_que_ja_existiam_continuam_fora_do_ramo_duckdb():
     silver = config_modelos()["silver"]
-    for dominio in ("contratacoes", "fornecedores", "organizacional"):
+    for dominio in ("contratacoes", "organizacional"):
         assert dominio not in silver
 
 

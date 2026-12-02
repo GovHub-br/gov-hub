@@ -80,9 +80,6 @@ def test_silvers_que_ja_existiam_continuam_fora_do_ramo_duckdb():
     silver = config_modelos()["silver"]
     for dominio in ("fornecedores", "organizacional"):
         assert dominio not in silver
-    # contratacoes divide a pasta: só a contratos lê Parquet; a contratos_item
-    # segue no PostgreSQL.
-    assert set(silver["contratacoes"]) == {"slv_contratos"}
 
 
 def test_bronze_toda_em_parquet_leva_a_tag_duckdb():

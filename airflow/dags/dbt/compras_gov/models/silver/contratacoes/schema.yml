@@ -172,69 +172,204 @@ models:
           Marca de ingestão da versão mantida, preservada da Bronze sem conversão de
           tipo. Uma por lote de ingestão.
         meta: {classificacao: publico}
-  - name: contratos_item
-    description: >
-      Itens dos contratos administrativos. Granularidade: uma linha por item de um
-      contrato.
+  - name: slv_contratos_item
+    description: >-
+      Itens dos contratos do Compras.gov.br. A Bronze acumula uma linha por item a
+      cada ingestão; esta Silver mantém a mais recente (maior dt_ingest) de cada
+      unidade gestora, número de contrato, fornecedor e número do item, e descarta
+      registros com qualquer dessas quatro colunas nula. Granularidade: uma linha por
+      unidade gestora, número de contrato, fornecedor e número do item. Além da chave
+      do contrato, 19 colunas repetem atributos do contrato; nos dados observados,
+      foram iguais às da Silver de contratos em 119 de 119 itens.
     meta:
       owner: "@GovHub-br/oss"
       sistema_origem: compras_gov
       camada: silver
-      classificacao: publico
+      classificacao: pessoal
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [codigo_unidade_gestora, numero_contrato, ni_fornecedor, numero_item]
     columns:
-      - name: co_uasg
-        description: >
-            Código da UASG. Unidade Administrativa de Serviços Gerais — unidade que
-            executa compras e contratos no SIASG/Compras.gov.br. Subordinada a um órgão
-            (co_orgao). Normalizada a partir da coluna de origem 'codigounidadegestora'.
-        meta:
-          classificacao: publico
+      - name: codigo_orgao
+        description: >-
+          Código do órgão da unidade gestora, como informado pela fonte. Atributo do
+          contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: codigo_unidade_gestora
+        description: >-
+          Código da unidade gestora (UASG) do contrato; parte da chave. Texto de 6
+          dígitos, com o zero à esquerda preservado.
+        meta: {classificacao: publico}
         data_tests:
           - not_null
-      - name: nu_ni
-        description: >
-            Número de inscrição do fornecedor. Identificador do fornecedor no
-            Compras.gov.br. Não é um tipo único: pode ser CNPJ (14 dígitos), CPF (11
-            dígitos) ou UASG (6 dígitos, quando o fornecedor é um órgão público). Cruzar
-            por nu_ni sem antes decidir o tipo é a origem mais comum de junção incorreta
-            entre compras e cadastros externos — use as pontes declaradas abaixo.
-            Normalizada a partir da coluna de origem 'nifornecedor'.
-        meta:
-          classificacao: publico
+      - name: codigo_unidade_gestora_origem_contrato
+        description: >-
+          Código da unidade gestora de origem do contrato, como informado pela fonte.
+          Atributo do contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: codigo_unidade_realizadora_compra
+        description: >-
+          Código da unidade que realizou a compra, como informado pela fonte. Atributo
+          do contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: codigo_modalidade_compra
+        description: >-
+          Código da modalidade da compra, como informado pela fonte. Atributo do
+          contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: numero_contrato
+        description: >-
+          Número do contrato na unidade gestora; parte da chave. Texto, com dois
+          formatos nos dados observados.
+        meta: {classificacao: publico}
         data_tests:
           - not_null
-      - name: codigounidadegestora
-        description: >
-            PREENCHER: o que a coluna 'codigounidadegestora' significa, na origem
-            compras_gov.raw_contratos_item.
-        meta:
-          classificacao: publico
-      - name: numerocontrato
-        description: >
-            PREENCHER: o que a coluna 'numerocontrato' significa, na origem
-            compras_gov.raw_contratos_item.
-        meta:
-          classificacao: publico
-      - name: nifornecedor
-        description: >
-            PREENCHER: o que a coluna 'nifornecedor' significa, na origem
-            compras_gov.raw_contratos_item.
-        meta:
-          classificacao: publico
-      - name: numeroitem
-        description: >
-            PREENCHER: o que a coluna 'numeroitem' significa, na origem
-            compras_gov.raw_contratos_item.
-        meta:
-          classificacao: publico
-      - name: contratoitemexcluido
-        description: >
-            PREENCHER: o que a coluna 'contratoitemexcluido' significa, na origem
-            compras_gov.raw_contratos_item.
-        meta:
-          classificacao: publico
+      - name: ni_fornecedor
+        description: >-
+          Número de inscrição do fornecedor; parte da chave. Texto; nos dados
+          observados só apareceu CNPJ de 14 dígitos, alguns com zero à esquerda
+          preservado.
+        meta: {classificacao: pessoal}
+        data_tests:
+          - not_null
+      - name: nome_razao_social_fornecedor
+        description: >-
+          Nome ou razão social do fornecedor, como informado pela fonte. Atributo do
+          contrato, repetido em cada item.
+        meta: {classificacao: pessoal}
+      - name: processo
+        description: >-
+          Processo do contrato, como informado pela fonte. Atributo do contrato,
+          repetido em cada item.
+        meta: {classificacao: publico}
+      - name: data_vigencia_inicial
+        description: >-
+          Data de início da vigência do contrato, preservada como texto, como recebida.
+          Atributo do contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: data_vigencia_final
+        description: >-
+          Data de fim da vigência do contrato, preservada como texto, como recebida.
+          Atributo do contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: valor_global
+        description: >-
+          Valor global do contrato, como informado pela fonte. Atributo do contrato,
+          repetido em cada item.
+        meta: {classificacao: publico}
+      - name: tipo_item
+        description: Tipo do item, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_item
+        description: >-
+          Código do item no catálogo, como informado pela fonte. Nos dados observados,
+          nulo em 1 linha, a mesma em que descricao_item é nula (item de material).
+        meta: {classificacao: publico}
+      - name: descricao_item
+        description: >-
+          Descrição do item, como informada pela fonte. Na Bronze e no Parquet a coluna
+          se chama descricaoIitem, erro de digitação da API; a Silver corrige o nome.
+          Nos dados observados, nula em 1 linha, a mesma em que codigo_item é nulo.
+        meta: {classificacao: publico}
+      - name: quantidade_item
+        description: Quantidade do item, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: valor_unitario_item
+        description: Valor unitário do item, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: valor_total_item
+        description: Valor total do item, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: data_hora_inclusao
+        description: >-
+          Data e hora de inclusão na origem, preservadas como texto, como recebidas.
+          Não é a do contrato: nos dados observados, difere da data_hora_inclusao da
+          Silver de contratos em 102 de 119 itens.
+        meta: {classificacao: publico}
+      - name: numero_controle_pncp_contrato
+        description: >-
+          Número de controle do contrato no PNCP, como informado pela fonte. Atributo
+          do contrato, repetido em cada item. Nulo em 60 de 119 itens nos dados
+          observados.
+        meta: {classificacao: publico}
+      - name: id_compra
+        description: >-
+          Identificador da compra associada ao contrato, como informado pela fonte.
+          Atributo do contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: data_hora_exclusao_contrato
+        description: >-
+          Data e hora de exclusão do contrato na origem, como informada pela fonte.
+          Nula em todas as ingestões observadas e lida como INTEGER pela Bronze.
+        meta: {classificacao: publico}
+      - name: contrato_excluido
+        description: >-
+          Indicador de contrato excluído na origem, como informado pela fonte. Atributo
+          do contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: nome_orgao
+        description: >-
+          Nome do órgão da unidade gestora, como informado pela fonte. Atributo do
+          contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: nome_unidade_gestora
+        description: >-
+          Nome da unidade gestora do contrato, como informado pela fonte. Atributo do
+          contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: nome_unidade_gestora_origem_contrato
+        description: >-
+          Nome da unidade gestora de origem do contrato, como informado pela fonte.
+          Atributo do contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: nome_unidade_realizadora_compra
+        description: >-
+          Nome da unidade que realizou a compra, como informado pela fonte. Atributo do
+          contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: nome_modalidade_compra
+        description: >-
+          Nome da modalidade da compra, como informado pela fonte. Atributo do contrato,
+          repetido em cada item.
+        meta: {classificacao: publico}
+      - name: numero_compra
+        description: >-
+          Número da compra associada ao contrato, como informado pela fonte. Atributo
+          do contrato, repetido em cada item.
+        meta: {classificacao: publico}
+      - name: data_hora_exclusao_item
+        description: >-
+          Data e hora de exclusão do item na origem, como informada pela fonte. Nula em
+          todas as ingestões observadas e lida como INTEGER pela Bronze.
+        meta: {classificacao: publico}
+      - name: contrato_item_excluido
+        description: >-
+          Indicador da fonte de item de contrato excluído, mantido como atributo, sem
+          filtro. Foi false em 119 de 119 itens nos dados observados; não se sabe o que
+          a fonte faz com um item excluído.
+        meta: {classificacao: publico}
+      - name: numero_item
+        description: >-
+          Número do item no contrato; parte da chave. Texto de 5 dígitos nos dados
+          observados. Há lacunas na numeração de parte dos contratos (a sequência 1..n
+          vale em 21 de 44); não se sabe se são itens excluídos omitidos pela fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: esfera
+        description: Esfera, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: poder
+        description: Poder, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: numero_controle_pncp_compra
+        description: >-
+          Número de controle da compra no PNCP, como informado pela fonte. Atributo do
+          contrato, repetido em cada item.
+        meta: {classificacao: publico}
       - name: dt_ingest
-        description: >
-            Data e hora em que o registro foi gravado na Bronze pela DAG de ingestão.
-        meta:
-          classificacao: publico
+        description: >-
+          Marca de ingestão da versão mantida, preservada da Bronze sem conversão de
+          tipo. Uma por lote de ingestão.
+        meta: {classificacao: publico}

@@ -88,8 +88,8 @@ class TestGrafoDbtRenderizado:
 
         # As Silvers do pacote compras_gov que seguem no PostgreSQL, cada modelo como
         # sua própria task. A Gold do MGI está desligada (+enabled: false no
-        # dbt_project.yml), e a slv_contratos roda na DAG DuckDB.
-        for modelo in ("contratos_item", "uasg", "orgao"):
+        # dbt_project.yml), e as Silvers de contratacoes rodam na DAG DuckDB.
+        for modelo in ("fornecedor", "uasg", "orgao"):
             assert any(
                 t.startswith(modelo) for t in tasks
             ), f"modelo '{modelo}' não virou task: {sorted(tasks)}"

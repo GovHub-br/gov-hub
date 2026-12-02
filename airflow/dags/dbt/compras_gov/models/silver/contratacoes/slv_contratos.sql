@@ -1,8 +1,6 @@
 -- Tabela 002_slv_contratacoes.contratos: o schema vem da pasta (ADR-0010) e a tabela é o
--- nome do modelo sem a sigla `slv_` (generate_alias_name, ADR-0023). É a mesma tabela
--- física da Silver legada que lia a raw relacional. Database e materialização vêm de
--- dbt_project.yml, e a tag `duckdb` também, mas por modelo: a contratos_item legada
--- continua nesta pasta e lê um source relacional no PostgreSQL.
+-- nome do modelo sem a sigla `slv_` (generate_alias_name, ADR-0023). Database, materialização e a tag
+-- `duckdb` vêm de dbt_project.yml.
 -- Silver tratada: a Bronze acumula uma linha por contrato a cada ingestão; aqui fica a de
 -- maior dt_ingest de cada unidade gestora, número de contrato e fornecedor. Colunas e
 -- tipos da Bronze, só renomeados para snake_case, salvo os casts do select final. Sem

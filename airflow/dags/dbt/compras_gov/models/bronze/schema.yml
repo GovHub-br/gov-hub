@@ -57,3 +57,39 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+
+  - name: contratos_item
+    description: >-
+      Camada Bronze dos itens de contratos do Compras.gov.br. Preserva os registros
+      retornados pela API, uma linha por item a cada ingestão, sem aplicação de
+      regras de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: pessoal
+    columns:
+      - name: codigoUnidadeGestora
+        description: Código da unidade gestora (UASG) do contrato.
+        meta:
+          classificacao: publico
+
+      - name: numeroContrato
+        description: Número do contrato na unidade gestora.
+        meta:
+          classificacao: publico
+
+      - name: niFornecedor
+        description: Número de inscrição do fornecedor.
+        meta:
+          classificacao: pessoal
+
+      - name: numeroItem
+        description: Número do item no contrato.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

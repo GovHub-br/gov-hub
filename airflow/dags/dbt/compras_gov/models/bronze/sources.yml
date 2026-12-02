@@ -92,15 +92,6 @@ sources:
           classificacao: publico
           dag_ingestao: contratacoes_ingest_dag
 
-      - name: contratos_item
-        identifier: raw_contratos_item
-        description: >
-            Itens dos contratos administrativos. Granularidade: uma linha por item de um
-            contrato.
-        meta:
-          classificacao: publico
-          dag_ingestao: contratos_item_ingest_dag
-
       - name: divisao_servico
         identifier: raw_divisao_servico
         description: >
@@ -346,3 +337,12 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: contratos_ingest_dag
+
+      - name: contratos_item
+        identifier: contratos_item
+        description: >
+            Itens dos contratos administrativos. Granularidade: uma linha por item de um
+            contrato.
+        meta:
+          classificacao: publico
+          dag_ingestao: contratos_item_ingest_dag

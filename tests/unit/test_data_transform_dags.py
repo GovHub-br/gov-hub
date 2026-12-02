@@ -86,9 +86,9 @@ class TestGrafoDbtRenderizado:
         dag = dagbag.dags["mgi_transform_dag"]
         tasks = {t.task_id for t in dag.tasks}
 
-        # A Silver do pacote compras_gov e a Gold do próprio MGI, cada modelo
-        # como sua própria task.
-        for modelo in ("contratos", "uasg", "orgao", "contratos_por_orgao"):
+        # A Silver do pacote compras_gov, cada modelo como sua própria task. A Gold
+        # do MGI está desligada (+enabled: false no dbt_project.yml).
+        for modelo in ("contratos", "uasg", "orgao"):
             assert any(
                 t.startswith(modelo) for t in tasks
             ), f"modelo '{modelo}' não virou task: {sorted(tasks)}"

@@ -6,7 +6,7 @@ from airflow.sdk import dag, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import write_raw
+from landing_zone import write_raw, asset_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -99,6 +99,15 @@ def catalogo_material_grupo_classe_dag() -> None:
         else:
             logging.info("[%s] Validação OK: ingeridos=%s", endpoint, total_ingerido)
 
+    @task(
+        outlets=[
+            asset_raw(SISTEMA, "grupo_material"),
+            asset_raw(SISTEMA, "classe_material"),
+        ]
+    )
+    def end() -> None:
+        pass
+
     starts_grupo = get_page_starts.override(task_id="get_page_starts_grupo")(
         endpoint=GRUPO_ENDPOINT, query_params=GRUPO_PARAMS
     )
@@ -112,7 +121,7 @@ def catalogo_material_grupo_classe_dag() -> None:
         )
         .expand(pagina_inicio=starts_grupo)
     )
-    validate.override(task_id="validate_grupo")(
+    validate_grupo = validate.override(task_id="validate_grupo")(
         results=results_grupo, endpoint=GRUPO_ENDPOINT
     )
 
@@ -129,9 +138,11 @@ def catalogo_material_grupo_classe_dag() -> None:
         )
         .expand(pagina_inicio=starts_classe)
     )
-    validate.override(task_id="validate_classe")(
+    validate_classe = validate.override(task_id="validate_classe")(
         results=results_classe, endpoint=CLASSE_ENDPOINT
     )
+
+    [validate_grupo, validate_classe] >> end()
 
 
 catalogo_material_grupo_classe_dag()

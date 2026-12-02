@@ -3,6 +3,9 @@
 -- sem documento) sai antes da deduplicação. Ficam de fora as listas socios e linhasFornecimento,
 -- que continuam em JSON na Bronze, e cpf, que não vem preenchido em nenhuma linha com cnpj
 -- (observado nos dados locais).
+-- Tipagem (ADR-0006): codigo_cnae volta a texto de 7 dígitos, porque a fonte manda inteiro e perde
+-- o zero à esquerda; status_habilitacao_geral vira booleano. Valor fora do esperado reprova o modelo
+-- por error() (DuckDB), que não repete o valor na mensagem, em vez de virar nulo.
 with
     bronze as (
         select
@@ -37,13 +40,25 @@ select
     "nomeFantasia" as nome_fantasia,
     "ufSigla" as uf_sigla,
     "nomeMunicipio" as nome_municipio,
-    "codigoCnae" as codigo_cnae,
+    case
+        when "codigoCnae" not between 0 and 9999999
+        then error('codigo_cnae negativo ou com mais de 7 digitos')
+        else lpad(cast("codigoCnae" as varchar), 7, '0')
+    end as codigo_cnae,
     "nomeCnae" as nome_cnae,
     "naturezaJuridicaCodigoRFB" as natureza_juridica_codigo_rfb,
     "naturezaJuridicaNome" as natureza_juridica_nome,
     "porteEmpresaId" as porte_empresa_id,
     "porteEmpresaNome" as porte_empresa_nome,
-    "statusHabilitacaoGeral" as status_habilitacao_geral,
+    case
+        when "statusHabilitacaoGeral" is null
+        then null
+        when "statusHabilitacaoGeral" = 'Sim'
+        then true
+        when "statusHabilitacaoGeral" = 'Não'
+        then false
+        else error('status_habilitacao_geral diferente de Sim e Não')
+    end as status_habilitacao_geral,
     email,
     telefone,
     dt_ingest

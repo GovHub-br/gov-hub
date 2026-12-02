@@ -6,9 +6,11 @@ models:
       Fornecedores pessoa jurídica do Compras.gov.br: a versão mais recente de
       cada cnpj (maior dt_ingest entre as ingestões presentes na Bronze), sem
       histórico. Linhas sem cnpj (pessoa física ou sem documento) ficam de fora.
-      Mantém as colunas da Bronze em snake_case, com os mesmos tipos, exceto as
-      listas socios e linhasFornecimento, que ficam em JSON na Bronze, e cpf, que
-      não vem preenchido em nenhuma linha com cnpj (observado nos dados locais).
+      Mantém as colunas da Bronze em snake_case, exceto as listas socios e
+      linhasFornecimento, que ficam em JSON na Bronze, e cpf, que não vem
+      preenchido em nenhuma linha com cnpj (observado nos dados locais).
+      codigo_cnae e status_habilitacao_geral são convertidos (ver as colunas);
+      as demais mantêm o tipo da Bronze.
     meta:
       owner: "@GovHub-br/oss"
       sistema_origem: compras_gov
@@ -31,7 +33,7 @@ models:
           - unique
       - name: nome_razao_social_fornecedor
         description: >-
-          Razão social do fornecedor, como veio da fonte. Em empresário individual pode conter o nome de uma pessoa.
+          Razão social do fornecedor, como veio da fonte. Em empresário individual pode conter o nome de uma pessoa e o CPF do titular em claro, embora a coluna cpf da Bronze venha mascarada na fonte.
         meta:
           classificacao: pessoal
       - name: nome_fantasia
@@ -41,7 +43,7 @@ models:
           classificacao: publico
       - name: uf_sigla
         description: >-
-          Sigla da UF do fornecedor, como veio da fonte; a Silver não valida.
+          Sigla da UF do fornecedor, como veio da fonte; a Silver não valida. Observado nos dados locais: fornecedores estrangeiros trazem o nome do estado ou província por extenso, com até 50 caracteres.
         meta:
           classificacao: publico
       - name: nome_municipio
@@ -51,7 +53,7 @@ models:
           classificacao: publico
       - name: codigo_cnae
         description: >-
-          Código CNAE da atividade principal, no tipo da Bronze (inteiro): o zero à esquerda se perde. Observado nos dados locais: 6 ou 7 dígitos.
+          Código CNAE (subclasse) da atividade principal, como texto de 7 dígitos. A fonte manda inteiro e perde o zero à esquerda; a Silver o recompõe com lpad e reprova código negativo ou com mais de 7 dígitos. Observado nos dados locais: parte dos códigos chega com 6 dígitos e é recomposta.
         meta:
           classificacao: publico
       - name: nome_cnae
@@ -61,7 +63,7 @@ models:
           classificacao: publico
       - name: natureza_juridica_codigo_rfb
         description: >-
-          Código da natureza jurídica na Receita Federal, no tipo da Bronze (inteiro). Observado nos dados locais: 4 dígitos.
+          Código da natureza jurídica na Receita Federal, inteiro, como veio da fonte. Observado nos dados locais: 4 dígitos, sem zero à esquerda a perder.
         meta:
           classificacao: publico
       - name: natureza_juridica_nome
@@ -71,7 +73,7 @@ models:
           classificacao: publico
       - name: porte_empresa_id
         description: >-
-          Código do porte da empresa, como veio da fonte; a descrição está em porte_empresa_nome.
+          Código do porte da empresa, inteiro, como veio da fonte; a descrição está em porte_empresa_nome. Observado nos dados locais: 1 Micro Empresa, 3 Empresa de Pequeno Porte, 5 Demais. A tabela de códigos difere da de porteFornecedorId em resultado_itens_contratacoes, em que 3 é Demais: não cruzar pelo código.
         meta:
           classificacao: publico
       - name: porte_empresa_nome
@@ -81,7 +83,7 @@ models:
           classificacao: publico
       - name: status_habilitacao_geral
         description: >-
-          Situação de habilitação geral do fornecedor, como veio da fonte; significado não documentado. Observado nos dados locais: Sim ou Não.
+          Situação de habilitação geral do fornecedor, convertida do texto da fonte para booleano: Sim vira verdadeiro, Não vira falso e nulo continua nulo. Outro valor reprova o modelo. Significado não documentado.
         meta:
           classificacao: publico
       - name: email
@@ -96,7 +98,7 @@ models:
           classificacao: pessoal
       - name: dt_ingest
         description: >-
-          Marca de ingestão da versão escolhida para o cnpj, como texto, como veio da Bronze.
+          Marca de ingestão da versão escolhida para o cnpj, preservada da Bronze sem conversão de tipo.
         meta:
           classificacao: publico
 
@@ -144,7 +146,7 @@ models:
           classificacao: publico
       - name: numero_participacao_acionaria
         description: >-
-          Participação acionária do sócio, como veio da fonte; unidade não documentada. Observado nos dados locais: nula em parte dos sócios.
+          Participação acionária do sócio, convertida para decimal com 6 casas (DECIMAL(9,6)) na leitura do JSON; valor não numérico ou de 1000 para cima reprova o modelo. Unidade não documentada. Observado nos dados locais: nula em parte dos sócios, em geral entre 0 e 100, e 6 linhas acima de 100 (até 500) somando todas as cargas.
         meta:
           classificacao: pessoal
       - name: data_hora_desvinculacao
@@ -179,12 +181,12 @@ models:
           - not_null
       - name: codigo_catmat
         description: >-
-          Código CATMAT da linha, como texto, como veio da fonte; o nível do catálogo não está documentado. Observado nos dados locais: 4 dígitos, e nulo quando a linha tem codigo_catser.
+          Código da classe de material do catálogo (codigoClasse de classe_material), convertido para inteiro na leitura do JSON, o tipo do catálogo; texto não numérico reprova o modelo. Não é o código do PDM: os mesmos números existem em codigoPdm de pdm_material, mas as descrições não batem. Observado nos dados locais: 4 dígitos, e nulo quando a linha tem codigo_catser.
         meta:
           classificacao: publico
       - name: codigo_catser
         description: >-
-          Código CATSER da linha, como texto, como veio da fonte. Observado nos dados locais: de 2 a 5 dígitos, e nulo quando a linha tem codigo_catmat.
+          Código CATSER da linha, convertido para inteiro na leitura do JSON, o tipo do catálogo; texto não numérico reprova o modelo. Observado nos dados locais: de 2 a 5 dígitos, corresponde ao codigoServico de item_servico na maior parte dos códigos, e nulo quando a linha tem codigo_catmat.
         meta:
           classificacao: publico
       - name: descricao

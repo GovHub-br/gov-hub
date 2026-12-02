@@ -3,9 +3,11 @@
 -- escolhida como no pai (slv_fornecedor): sem cnpj nulo, maior dt_ingest. posicao é a ordem do
 -- sócio na lista da fonte, que não dá chave ao sócio.
 -- from_json_strict com esquema explícito: o from_json comum transforma em nulo, sem erro, campo de
--- tipo divergente, campo ausente ou chave com outra caixa. dataHoraDesvinculacao é lido como texto
--- para não perder data em texto nem número grande. Esta Silver abre só uma lista: dois unnest de
--- listas diferentes no mesmo SELECT pareariam o item i de uma com o item i da outra.
+-- tipo divergente, campo ausente ou chave com outra caixa. numeroParticipacaoAcionaria é tipado no
+-- esquema como DECIMAL(9,6): o texto do JSON vira decimal exato, e valor não numérico ou de 1000 para
+-- cima reprova a consulta. dataHoraDesvinculacao é lido como texto para não perder data em texto nem
+-- número grande. Esta Silver abre só uma lista: dois unnest de listas diferentes no mesmo SELECT
+-- pareariam o item i de uma com o item i da outra.
 with
     bronze as (select cnpj, socios, dt_ingest from {{ ref("fornecedor") }} where cnpj is not null),
 
@@ -18,7 +20,7 @@ with
             cnpj,
             from_json_strict(
                 socios,
-                '[{"nome": "VARCHAR", "tipoPessoa": "VARCHAR", "numeroParticipacaoAcionaria": "DOUBLE", "dataHoraDesvinculacao": "VARCHAR"}]'
+                '[{"nome": "VARCHAR", "tipoPessoa": "VARCHAR", "numeroParticipacaoAcionaria": "DECIMAL(9,6)", "dataHoraDesvinculacao": "VARCHAR"}]'
             ) as socios
         from versionado
         where nu_versao = 1

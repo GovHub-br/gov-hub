@@ -133,15 +133,6 @@ sources:
           classificacao: pessoal
           dag_ingestao: fornecedor_ingest_dag
 
-      - name: grupo_material
-        identifier: raw_grupo_material
-        description: >
-            Grupos da hierarquia do catálogo de materiais. Granularidade: uma linha por
-            grupo.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_material_grupo_classe_ingest_dag
-
       - name: grupo_servico
         identifier: raw_grupo_servico
         description: >
@@ -328,6 +319,15 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
+
+      - name: grupo_material
+        identifier: grupo_material
+        description: >
+            Grupos da hierarquia do catálogo de materiais. Granularidade: uma linha por
+            grupo.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_material_grupo_classe_ingest_dag
 
       - name: orgao
         identifier: orgao

@@ -172,7 +172,7 @@ entidades:
     granularidade: uma linha por grupo
     dominio: catalogo
     dag: catalogo_material_grupo_classe_ingest_dag
-    origem_atual: compras_gov.raw_grupo_material
+    origem_atual: 001_bnz_compras_gov.grupo_material
     chave_primaria: [codigogrupo]
     classificacao: publico
     chaves: []

@@ -124,16 +124,6 @@ sources:
           classificacao: publico
           dag_ingestao: pgc_detalhe_catalogo_ingest_dag
 
-      - name: resultado_itens_contratacoes
-        identifier: raw_resultado_itens_contratacoes
-        description: >
-            Resultados dos itens das contratações publicadas sob a Lei 14.133, incluindo
-            fornecedores, quantidades e valores apresentados. Granularidade: uma linha
-            por resultado de item de contratação.
-        meta:
-          classificacao: publico
-          dag_ingestao: resultado_itens_contratacoes_ingest_dag
-
   - name: compras_gov_bronze
     schema: 001_bnz_compras_gov
     database: "{{ 'data_warehouse' if target.type == 'duckdb' else env_var('DBT_DATABASE', 'data_warehouse') }}"
@@ -304,6 +294,16 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_material_pdm_ingest_dag
+
+      - name: resultado_itens_contratacoes
+        identifier: resultado_itens_contratacoes
+        description: >
+            Resultados dos itens das contratações publicadas sob a Lei 14.133, incluindo
+            fornecedores, quantidades e valores apresentados. Granularidade: uma linha
+            por resultado de item da contratação no PNCP.
+        meta:
+          classificacao: pessoal
+          dag_ingestao: resultado_itens_contratacoes_ingest_dag
 
       - name: secao_servico
         identifier: secao_servico

@@ -53,3 +53,5 @@ models:
           +tags: ["duckdb"]
         slv_itens_contratacoes:
           +tags: ["duckdb"]
+        slv_resultado_itens_contratacoes:
+          +tags: ["duckdb"]

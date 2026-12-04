@@ -91,3 +91,67 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+  - name: slv_pdm_material
+    description: >-
+      PDMs do catálogo de materiais do Compras.gov.br. A Bronze acumula uma
+      linha por ingestão; esta Silver mantém a mais recente de cada PDM
+      (dt_ingest), com as colunas da Bronze em snake_case e os mesmos tipos.
+      Granularidade: um registro por PDM.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: codigo_classe
+        description: Código da classe de material à qual o PDM pertence.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_classe_material')
+                field: codigo_classe
+              config:
+                severity: error
+                error_if: ">100"
+                warn_if: ">0"
+      - name: codigo_grupo
+        description: Código do grupo de material à qual o PDM pertence.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+      - name: nome_grupo
+        description: Nome do grupo de material à qual o PDM pertence.
+        meta:
+          classificacao: publico
+      - name: nome_classe
+        description: Nome da classe de material à qual o PDM pertence.
+        meta:
+          classificacao: publico
+      - name: codigo_pdm
+        description: Código do PDM. Chave da deduplicação.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - unique
+      - name: nome_pdm
+        description: Nome do PDM na ingestão mais recente.
+        meta:
+          classificacao: publico
+      - name: status_pdm
+        description: Status do PDM. INdica se o PDM está ativo ou inativo no catálogo de materiais.
+        meta:
+          classificacao: publico
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização do PDM.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

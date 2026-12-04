@@ -33,8 +33,8 @@ default_args = {
     start_date=datetime(2024, 1, 1),
     catchup=False,
     default_args=default_args,
-    description=("Ingere órgãos da API do Compras.gov.br para a zona raw "),
-    tags=["sistema:compras_gov", "camada:raw", "dominio:uasg"],
+    description="Ingere órgãos da API do Compras.gov.br para a zona raw.",
+    tags=["sistema:compras_gov", "camada:raw", "dominio:organizacional"],
 )
 def orgao_dag() -> None:
     @task

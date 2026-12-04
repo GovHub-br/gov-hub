@@ -354,3 +354,45 @@ models:
           texto ISO 8601.
         meta:
           classificacao: publico
+
+
+  - name: classe_material
+    description: >-
+      Camada Bronze das Classes de Material do Compras.gov.br.
+      Preserva os registros retornados pela API sem aplicação de regras
+      de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: codigoClasse
+        description: Código da classe de material.
+        meta:
+          classificacao: publico
+      - name: codigoGrupo
+        description: Código do grupo de material ao qual a classe pertence.
+        meta:
+          classificacao: publico
+      - name: nomeGrupo
+        description: Nome do grupo de material ao qual a classe pertence.
+        meta:
+          classificacao: publico
+      - name: nomeClasse
+        description: Nome da classe de material.
+        meta:
+          classificacao: publico
+      - name: statusClasse
+        description: Status da classe de material.
+        meta:
+          classificacao: publico
+      - name: dataHoraAtualizacao
+        description: Data e hora da última atualização da classe de material.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico
+

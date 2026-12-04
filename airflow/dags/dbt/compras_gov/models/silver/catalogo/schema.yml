@@ -36,3 +36,58 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+
+  - name: slv_classe_material
+    description: >-
+      Classes do catálogo de materiais do Compras.gov.br. A Bronze acumula uma
+      linha por ingestão; esta Silver mantém a mais recente de cada classe
+      (dt_ingest), com as colunas da Bronze em snake_case e os mesmos tipos.
+      Granularidade: um registro por classe.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: codigo_classe
+        description: Código da classe de material. Chave da deduplicação.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - unique
+      - name: codigo_grupo
+        description: >-
+          Código do grupo de material ao qual a classe pertence. Preserva a
+          hierarquia grupo → classe do catálogo.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_grupo_material')
+                field: codigo_grupo
+      - name: nome_grupo
+        description: >-
+          Nome do grupo de material como a origem o entrega junto da classe.
+          É cópia do nome em slv_grupo_material e pode divergir dele quando as
+          ingestões das duas entidades acontecem em momentos diferentes.
+        meta:
+          classificacao: publico
+      - name: nome_classe
+        description: Nome da classe de material na ingestão mais recente.
+        meta:
+          classificacao: publico
+      - name: status_classe
+        description: Status da classe de material.
+        meta:
+          classificacao: publico
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização da classe de material.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

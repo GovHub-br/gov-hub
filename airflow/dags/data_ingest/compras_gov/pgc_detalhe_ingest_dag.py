@@ -4,7 +4,7 @@ import time
 from airflow.sdk import dag, task, Param, get_current_context
 from batching import chunked, limit_local
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import distinct_raw_values, write_raw
+from landing_zone import distinct_raw_values, write_raw, asset_raw
 
 SISTEMA = "compras_gov"
 BLOCK_SIZE = 50
@@ -19,7 +19,7 @@ default_args = {
 
 @dag(
     dag_id="pgc_detalhe_ingest_dag",
-    schedule="0 3 * * 0",
+    schedule=[asset_raw(SISTEMA, "orgao_semanal")],
     start_date=datetime(2024, 1, 1),
     catchup=False,
     default_args=default_args,

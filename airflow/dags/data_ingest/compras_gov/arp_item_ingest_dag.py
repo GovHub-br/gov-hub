@@ -7,7 +7,7 @@ from airflow.sdk import dag, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import write_raw
+from landing_zone import write_raw, asset_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -67,7 +67,9 @@ def arp_item_dag() -> None:
             },
             timeout=60,
         )
-        total = resp.get("totalPaginas", 1) if isinstance(resp, dict) else 1
+        if not isinstance(resp, dict):
+            raise RuntimeError(f"A API não retornou resposta válida: {ENDPOINT}.")
+        total = resp.get("totalPaginas", 1)
         logging.info(
             "[%s] %s→%s total_paginas=%s", ENDPOINT, data_inicial, data_final, total
         )
@@ -93,7 +95,9 @@ def arp_item_dag() -> None:
                 timeout=60,
             )
             if not isinstance(resp, dict):
-                break
+                raise RuntimeError(
+                    f"A API não retornou resposta válida: {ENDPOINT}, página={pagina}."
+                )
             data = [r for r in resp.get("resultado", []) if r is not None]
             api_total = resp.get("totalRegistros", 0)
             if not data:
@@ -122,16 +126,13 @@ def arp_item_dag() -> None:
                 break
         return {"ingeridos": ingeridos, "api_total": api_total}
 
-    @task
+    @task(outlets=[asset_raw(SISTEMA, ENTIDADE)])
     def validate(results: Any) -> None:
         total_ingerido = sum(r["ingeridos"] for r in results)
         api_total = results[0]["api_total"] if results else 0
         if total_ingerido != api_total:
-            logging.warning(
-                "[%s] Divergência: ingeridos=%s api_total=%s",
-                ENDPOINT,
-                total_ingerido,
-                api_total,
+            raise RuntimeError(
+                f"[{ENDPOINT}] Divergência: ingeridos={total_ingerido} api_total={api_total}"
             )
         else:
             logging.info("[%s] Validação OK: ingeridos=%s", ENDPOINT, total_ingerido)

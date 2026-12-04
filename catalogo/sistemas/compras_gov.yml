@@ -118,12 +118,12 @@ entidades:
   itens_contratacoes:
     descricao: >-
       Itens das contratações publicadas sob a Lei 14.133.
-    granularidade: uma linha por item de compra
+    granularidade: uma linha por item da contratação no PNCP
     dominio: contratacoes
     dag: itens_contratacoes_ingest_dag
-    origem_atual: compras_gov.raw_itens_contratacoes
-    chave_primaria: [idcompraitem]
-    classificacao: publico
+    origem_atual: 001_bnz_compras_gov.itens_contratacoes
+    chave_primaria: [numeroControlePNCPCompra, numeroItemPncp]
+    classificacao: pessoal
     chaves: []
 
   resultado_itens_contratacoes:

@@ -80,9 +80,7 @@ def test_silvers_que_ja_existiam_continuam_fora_do_ramo_duckdb():
     silver = config_modelos()["silver"]
     # Órgão e UASG leem Parquet: a pasta inteira vai ao DuckDB.
     assert silver["organizacional"] == {"+tags": ["duckdb"]}
-    # contratacoes divide a pasta: só a slv_contratacoes lê Parquet; as legadas
-    # contratos e contratos_item seguem no PostgreSQL.
-    assert set(silver["contratacoes"]) == {"slv_contratacoes"}
+    assert set(silver["contratacoes"]) == {"slv_contratacoes", "slv_itens_contratacoes"}
 
 
 def test_bronze_toda_em_parquet_leva_a_tag_duckdb():

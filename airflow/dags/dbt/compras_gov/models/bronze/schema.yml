@@ -890,3 +890,44 @@ models:
         description: Data e hora da ingestão do registro, como texto.
         meta:
           classificacao: publico
+
+  - name: contratacoes
+    description: >-
+      Camada Bronze das contratações publicadas no PNCP sob a Lei 14.133, lidas
+      pelo Compras.gov.br. Preserva os registros retornados pela API, uma linha
+      por contratação a cada ingestão, sem aplicação de regras de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: pessoal
+    columns:
+      - name: numeroControlePNCP
+        description: Número de controle da contratação no PNCP.
+        meta:
+          classificacao: publico
+
+      - name: idCompra
+        description: Identificador da compra no Compras.gov.br.
+        meta:
+          classificacao: publico
+
+      - name: processo
+        description: Número do processo da contratação, em texto livre.
+        meta:
+          classificacao: pessoal
+
+      - name: objetoCompra
+        description: Objeto da contratação, em texto livre.
+        meta:
+          classificacao: pessoal
+
+      - name: informacaoComplementar
+        description: Informação complementar da contratação, em texto livre.
+        meta:
+          classificacao: pessoal
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

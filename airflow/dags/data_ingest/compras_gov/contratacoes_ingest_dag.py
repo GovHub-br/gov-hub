@@ -7,7 +7,7 @@ from airflow.sdk import dag, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import write_raw
+from landing_zone import asset_raw, write_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -133,7 +133,7 @@ def contratacoes_dag() -> None:
             "api_total": api_total,
         }
 
-    @task
+    @task(outlets=[asset_raw(SISTEMA, "contratacoes")])
     def log_total_contratacoes(totais: list[dict[str, int]], **context: dict) -> None:
         data_inicial, data_final = _get_intervalo(context)
         resumo = "\n".join(

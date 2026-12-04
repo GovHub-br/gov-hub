@@ -122,3 +122,261 @@ models:
             Data e hora em que o registro foi gravado na Bronze pela DAG de ingestão.
         meta:
           classificacao: publico
+  - name: slv_contratacoes
+    description: >-
+      Contratações publicadas no PNCP sob a Lei 14.133, consultadas no
+      Compras.gov.br. A Bronze acumula uma linha por contratação a cada ingestão;
+      esta Silver mantém a mais recente (maior dt_ingest) de cada
+      numero_controle_pncp e descarta registros com essa coluna nula. Mantém as
+      contratações excluídas e as não excluídas, que contratacao_excluida
+      distingue. A DAG de ingestão consulta só as modalidades 3, 5, 6 e 7 de
+      codigo_modalidade. Colunas e tipos da Bronze, só renomeados para
+      snake_case. Granularidade: uma linha por número de controle da contratação
+      no PNCP.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: pessoal
+    columns:
+      - name: id_compra
+        description: >-
+          Identificador da compra no Compras.gov.br, como informado pela fonte. Não
+          identifica a linha. Observado nos dados locais (Silver): 17 caracteres; 126
+          id_compra aparecem em duas linhas, com números de controle do PNCP
+          diferentes, e em 125 desses pares uma das duas tem contratacao_excluida
+          verdadeiro.
+        meta: {classificacao: publico}
+      - name: numero_controle_pncp
+        description: >-
+          Número de controle da contratação no PNCP; chave desta Silver, não nula e
+          única. Observado nos dados locais (Silver): formato
+          <orgao_entidade_cnpj>-1-<sequencial_compra_pncp com 6 dígitos>/<ano_compra_pncp>
+          em todas as linhas.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - unique
+      - name: ano_compra_pncp
+        description: Ano da contratação no PNCP, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: sequencial_compra_pncp
+        description: Sequencial da contratação no PNCP, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: orgao_entidade_cnpj
+        description: >-
+          CNPJ do órgão ou entidade da contratação, como informado pela fonte.
+          Observado nos dados locais (Silver): 14 caracteres em todas as linhas.
+        meta: {classificacao: publico}
+      - name: orgao_subrogado_cnpj
+        description: >-
+          CNPJ do órgão sub-rogado, como informado pela fonte. Observado nos dados
+          locais (Silver): nulo em 110.990 de 111.511 linhas, como as demais colunas
+          de órgão e unidade sub-rogados.
+        meta: {classificacao: publico}
+      - name: codigo_orgao
+        description: Código do órgão no Compras.gov.br, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: orgao_entidade_razao_social
+        description: Razão social do órgão ou entidade da contratação, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: orgao_subrogado_razao_social
+        description: Razão social do órgão sub-rogado, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: orgao_entidade_esfera_id
+        description: >-
+          Código da esfera do órgão ou entidade, como informado pela fonte;
+          significado das siglas não documentado. Observado nos dados locais
+          (Silver): D, E, F, M e N.
+        meta: {classificacao: publico}
+      - name: orgao_subrogado_esfera_id
+        description: >-
+          Código da esfera do órgão sub-rogado, como informado pela fonte;
+          significado das siglas não documentado.
+        meta: {classificacao: publico}
+      - name: orgao_entidade_poder_id
+        description: >-
+          Código do poder do órgão ou entidade, como informado pela fonte;
+          significado das siglas não documentado. Observado nos dados locais
+          (Silver): E, J, L e N.
+        meta: {classificacao: publico}
+      - name: orgao_subrogado_poder_id
+        description: >-
+          Código do poder do órgão sub-rogado, como informado pela fonte;
+          significado das siglas não documentado.
+        meta: {classificacao: publico}
+      - name: unidade_orgao_codigo_unidade
+        description: >-
+          Código da unidade do órgão na contratação, como informado pela fonte.
+          Observado nos dados locais (Silver): texto de 1 a 14 caracteres, igual aos
+          6 primeiros caracteres de id_compra em 111.477 de 111.511 linhas.
+        meta: {classificacao: publico}
+      - name: unidade_subrogada_codigo_unidade
+        description: Código da unidade sub-rogada, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: unidade_orgao_nome_unidade
+        description: Nome da unidade do órgão na contratação, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: unidade_subrogada_nome_unidade
+        description: Nome da unidade sub-rogada, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: unidade_orgao_uf_sigla
+        description: Sigla da UF da unidade do órgão, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: unidade_subrogada_uf_sigla
+        description: Sigla da UF da unidade sub-rogada, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: unidade_orgao_municipio_nome
+        description: Nome do município da unidade do órgão, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: unidade_subrogada_municipio_nome
+        description: Nome do município da unidade sub-rogada, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: unidade_orgao_codigo_ibge
+        description: Código IBGE do município da unidade do órgão, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: unidade_subrogada_codigo_ibge
+        description: Código IBGE do município da unidade sub-rogada, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: numero_compra
+        description: Número da compra, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: modalidade_id_pncp
+        description: >-
+          Código da modalidade no PNCP, como informado pela fonte, com o nome em
+          modalidade_nome. Codificação diferente da de codigo_modalidade. Observado
+          nos dados locais (Silver): de 4 a 9.
+        meta: {classificacao: publico}
+      - name: codigo_modalidade
+        description: >-
+          Código da modalidade da compra, como informado pela fonte; é o filtro da
+          DAG de ingestão (3, 5, 6 e 7). Observado nos dados locais (Silver): igual
+          ao 7º e 8º caracteres de id_compra em todas as linhas; os valores 3 e 5
+          correspondem cada um a dois valores de modalidade_id_pncp.
+        meta: {classificacao: publico}
+      - name: modalidade_nome
+        description: Nome da modalidade no PNCP, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: srp
+        description: >-
+          Indicador srp da contratação, como informado pela fonte; significado não
+          documentado.
+        meta: {classificacao: publico}
+      - name: modo_disputa_id_pncp
+        description: >-
+          Código do modo de disputa no PNCP, como informado pela fonte, com o nome em
+          modo_disputa_nome_pncp.
+        meta: {classificacao: publico}
+      - name: codigo_modo_disputa
+        description: >-
+          Código do modo de disputa, como informado pela fonte. Observado nos dados
+          locais (Silver): igual a modo_disputa_id_pncp em todas as linhas.
+        meta: {classificacao: publico}
+      - name: amparo_legal_codigo_pncp
+        description: >-
+          Código do amparo legal no PNCP, como informado pela fonte, com o nome em
+          amparo_legal_nome.
+        meta: {classificacao: publico}
+      - name: amparo_legal_nome
+        description: Nome do amparo legal, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: amparo_legal_descricao
+        description: Descrição do amparo legal, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: informacao_complementar
+        description: >-
+          Informação complementar da contratação, em texto livre, como informada pela
+          fonte; a Silver não filtra nem mascara. Observado nos dados locais (Bronze
+          acumulada, valores distintos): CPFs formatados com dígito verificador
+          válido em 4 valores e endereços de e-mail em 738.
+        meta: {classificacao: pessoal}
+      - name: processo
+        description: >-
+          Número do processo da contratação, em texto livre, como informado pela
+          fonte; a Silver não filtra nem mascara. Observado nos dados locais (Bronze
+          acumulada, valores distintos): CPF formatado com dígito verificador válido
+          em 2 valores.
+        meta: {classificacao: pessoal}
+      - name: objeto_compra
+        description: >-
+          Objeto da contratação, em texto livre, como informado pela fonte; a Silver
+          não filtra nem mascara. Observado nos dados locais (Bronze acumulada,
+          valores distintos): CPFs formatados com dígito verificador válido em 44
+          valores.
+        meta: {classificacao: pessoal}
+      - name: existe_resultado
+        description: >-
+          Indicador de resultado da contratação, como informado pela fonte. Observado
+          nos dados locais (Silver): falso exatamente nas linhas com
+          valor_total_homologado nulo.
+        meta: {classificacao: publico}
+      - name: orcamento_sigiloso_codigo
+        description: >-
+          Código do sigilo do orçamento, como informado pela fonte, com a descrição
+          em orcamento_sigiloso_descricao.
+        meta: {classificacao: publico}
+      - name: orcamento_sigiloso_descricao
+        description: Descrição do sigilo do orçamento, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: situacao_compra_id_pncp
+        description: >-
+          Código da situação da contratação no PNCP, como informado pela fonte, com o
+          nome em situacao_compra_nome_pncp.
+        meta: {classificacao: publico}
+      - name: situacao_compra_nome_pncp
+        description: >-
+          Nome da situação da contratação no PNCP, como informado pela fonte.
+          Observado nos dados locais (Silver): Divulgada no PNCP, Revogada, Anulada e
+          Suspensa.
+        meta: {classificacao: publico}
+      - name: tipo_instrumento_convocatorio_codigo_pncp
+        description: >-
+          Código do tipo de instrumento convocatório no PNCP, como informado pela
+          fonte, com o nome em tipo_instrumento_convocatorio_nome.
+        meta: {classificacao: publico}
+      - name: tipo_instrumento_convocatorio_nome
+        description: Nome do tipo de instrumento convocatório, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: modo_disputa_nome_pncp
+        description: Nome do modo de disputa no PNCP, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: valor_total_estimado
+        description: >-
+          Valor total estimado da contratação, como informado pela fonte; moeda não
+          documentada.
+        meta: {classificacao: publico}
+      - name: valor_total_homologado
+        description: >-
+          Valor total homologado da contratação, como informado pela fonte; moeda não
+          documentada.
+        meta: {classificacao: publico}
+      - name: data_inclusao_pncp
+        description: Data e hora de inclusão no PNCP, preservada como texto, como recebida.
+        meta: {classificacao: publico}
+      - name: data_atualizacao_pncp
+        description: Data e hora de atualização no PNCP, preservada como texto, como recebida.
+        meta: {classificacao: publico}
+      - name: data_publicacao_pncp
+        description: >-
+          Data e hora de publicação no PNCP, preservada como texto, como recebida. É
+          o campo da janela de consulta da DAG de ingestão.
+        meta: {classificacao: publico}
+      - name: data_abertura_proposta_pncp
+        description: Data e hora de abertura das propostas, preservada como texto, como recebida.
+        meta: {classificacao: publico}
+      - name: data_encerramento_proposta_pncp
+        description: >-
+          Data e hora de encerramento das propostas, preservada como texto, como
+          recebida.
+        meta: {classificacao: publico}
+      - name: contratacao_excluida
+        description: >-
+          Indicador de contratação excluída, como informado pela fonte. A Silver não
+          filtra as excluídas. Observado nos dados locais (Silver): verdadeiro em 141
+          linhas.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: >-
+          Marca de ingestão da versão mantida, preservada da Bronze sem conversão de
+          tipo. Uma por lote de ingestão.
+        meta: {classificacao: publico}

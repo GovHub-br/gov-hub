@@ -155,7 +155,7 @@ entidades:
     granularidade: uma linha por associação entre PDM e natureza de despesa
     dominio: catalogo
     dag: catalogo_material_natureza_despesa_ingest_dag
-    origem_atual: compras_gov.raw_natureza_despesa_material
+    origem_atual: 001_bnz_compras_gov.natureza_despesa_material
     chave_primaria: [codigopdm, codigonaturezadespesa]
     classificacao: publico
     chaves:
@@ -183,7 +183,7 @@ entidades:
     granularidade: uma linha por classe
     dominio: catalogo
     dag: catalogo_material_grupo_classe_ingest_dag
-    origem_atual: compras_gov.raw_classe_material
+    origem_atual: 001_bnz_compras_gov.classe_material
     chave_primaria: [codigoclasse]
     classificacao: publico
     chaves: []
@@ -195,7 +195,7 @@ entidades:
     granularidade: uma linha por PDM
     dominio: catalogo
     dag: catalogo_material_pdm_ingest_dag
-    origem_atual: compras_gov.raw_pdm_material
+    origem_atual: 001_bnz_compras_gov.pdm_material
     chave_primaria: [codigopdm]
     classificacao: publico
     chaves: []
@@ -206,7 +206,7 @@ entidades:
     granularidade: uma linha por item
     dominio: catalogo
     dag: catalogo_material_item_ingest_dag
-    origem_atual: compras_gov.raw_item_material
+    origem_atual: 001_bnz_compras_gov.item_material
     chave_primaria: [codigoitem]
     classificacao: publico
     chaves: []
@@ -216,7 +216,7 @@ entidades:
     granularidade: uma linha por PDM e unidade de fornecimento
     dominio: catalogo
     dag: catalogo_material_unidade_fornecimento_ingest_dag
-    origem_atual: compras_gov.raw_unidade_fornecimento_material
+    origem_atual: 001_bnz_compras_gov.unidade_fornecimento_material
     chave_primaria: []
     classificacao: publico
     chaves: []
@@ -226,7 +226,7 @@ entidades:
     granularidade: uma linha por item, característica e valor de característica
     dominio: catalogo
     dag: catalogo_material_caracteristicas_ingest_dag
-    origem_atual: compras_gov.raw_caracteristicas_material
+    origem_atual: 001_bnz_compras_gov.caracteristicas_material
     chave_primaria: []
     classificacao: publico
     chaves: []

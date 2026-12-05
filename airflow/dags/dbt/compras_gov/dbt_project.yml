@@ -48,12 +48,15 @@ models:
         +tags: ["duckdb"]
       fornecedores:
         +tags: ["duckdb"]
+      # Tag por modelo: a contratos_item legada divide a pasta e segue no PostgreSQL.
       contratacoes:
         slv_contratacoes:
           +tags: ["duckdb"]
         slv_itens_contratacoes:
           +tags: ["duckdb"]
         slv_resultado_itens_contratacoes:
+          +tags: ["duckdb"]
+        slv_contratos:
           +tags: ["duckdb"]
       pgc:
         +tags: ["duckdb"]

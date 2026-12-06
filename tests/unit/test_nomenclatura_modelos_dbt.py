@@ -12,7 +12,7 @@ PACOTE = "compras_gov"
 PROJETO = DBT / PACOTE
 SIGLAS = {"silver": "slv_", "gold": "gld_"}
 
-LEGADO_SEM_PREFIXO = frozenset({"contratos_item"})
+LEGADO_SEM_PREFIXO = frozenset()
 
 
 class Modelo(NamedTuple):

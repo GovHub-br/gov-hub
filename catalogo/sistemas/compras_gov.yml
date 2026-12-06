@@ -381,8 +381,8 @@ entidades:
     granularidade: uma linha por registro de preço de serviço
     dominio: pesquisa_preco
     dag: pesquisa_preco_servico_ingest_dag
-    origem_atual: compras_gov.raw_pesquisa_preco_servico
-    chave_primaria: []
+    origem_atual: 001_bnz_compras_gov.pesquisa_preco_servico
+    chave_primaria: [idItemCompra]
     classificacao: pessoal
     chaves: []
 

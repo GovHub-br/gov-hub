@@ -28,15 +28,6 @@ sources:
           classificacao: pessoal
           dag_ingestao: pesquisa_preco_material_ingest_dag
 
-      - name: pesquisa_preco_servico
-        identifier: raw_pesquisa_preco_servico
-        description: >
-            Registros de preços consultados para itens do catálogo de serviços
-            Granularidade: uma linha por registro de preço de serviço.
-        meta:
-          classificacao: pessoal
-          dag_ingestao: pesquisa_preco_servico_ingest_dag
-
   - name: compras_gov_bronze
     schema: 001_bnz_compras_gov
     database: "{{ 'data_warehouse' if target.type == 'duckdb' else env_var('DBT_DATABASE', 'data_warehouse') }}"
@@ -274,6 +265,15 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_material_pdm_ingest_dag
+
+      - name: pesquisa_preco_servico
+        identifier: pesquisa_preco_servico
+        description: >
+            Registros de preços consultados para itens do catálogo de serviços
+            Granularidade: uma linha por registro de preço de serviço.
+        meta:
+          classificacao: pessoal
+          dag_ingestao: pesquisa_preco_servico_ingest_dag
 
       - name: pgc_agregacao
         identifier: pgc_agregacao

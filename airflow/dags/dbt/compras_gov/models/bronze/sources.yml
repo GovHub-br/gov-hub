@@ -221,15 +221,6 @@ sources:
           classificacao: publico
           dag_ingestao: catalogo_material_pdm_ingest_dag
 
-      - name: pesquisa_preco_material
-        identifier: raw_pesquisa_preco_material
-        description: >
-            Registros de preços consultados para itens do catálogo de materiais
-            Granularidade: uma linha por registro de preço de material.
-        meta:
-          classificacao: pessoal
-          dag_ingestao: pesquisa_preco_material_ingest_dag
-
       - name: pgc_agregacao
         identifier: raw_pgc_agregacao
         description: >
@@ -337,6 +328,15 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
+
+      - name: pesquisa_preco_material
+        identifier: pesquisa_preco_material
+        description: >
+            Registros de preços consultados para itens do catálogo de materiais.
+            Granularidade: uma linha por registro de preço de material.
+        meta:
+          classificacao: pessoal
+          dag_ingestao: pesquisa_preco_material_ingest_dag
 
       - name: pesquisa_preco_servico
         identifier: pesquisa_preco_servico

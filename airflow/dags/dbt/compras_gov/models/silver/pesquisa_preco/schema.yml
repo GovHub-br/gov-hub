@@ -156,3 +156,213 @@ models:
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
         meta: {classificacao: publico}
+
+  - name: slv_pesquisa_preco_material
+    description: >-
+      Registros de preço de materiais consultados na API de pesquisa de preço do
+      Compras.gov.br. A Bronze acumula uma linha por registro a cada ingestão em
+      que ele é retornado; esta Silver mantém a mais recente de cada idItemCompra
+      (maior dt_ingest) e descarta registros sem idItemCompra. Nenhum valor é
+      somado nem recalculado. A ingestão consulta todos os PDMs presentes na raw
+      de pdm_material, ativos e inativos, sem filtro de situação; os que já têm
+      preço na raw são reconsultados só pela janela de dataCompra.
+      Granularidade: uma linha por idItemCompra.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: pessoal
+    columns:
+      - name: id_compra
+        description: Identificador da compra como vem da fonte, numérico.
+        meta: {classificacao: publico}
+      - name: data_compra
+        description: >-
+          Data da compra em texto AAAA-MM-DD, sem conversão para tipo de data. Pode
+          ser nula. A janela incremental da ingestão filtra por ela.
+        meta: {classificacao: publico}
+      - name: forma
+        description: >-
+          Forma da compra, em sigla, como informada pela fonte, sem recodificação.
+          Significado das siglas não documentado.
+        meta: {classificacao: publico}
+      - name: modalidade
+        description: >-
+          Código da modalidade da compra, como informado pela fonte, sem
+          recodificação. Significado dos códigos não documentado.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao_compra
+        description: >-
+          Data e hora da atualização da compra na origem, em texto ISO 8601
+          (AAAA-MM-DDTHH:MM:SS seguido de fração; observado nos dados locais, de 1 a
+          6 dígitos), preservadas como recebidas.
+        meta: {classificacao: publico}
+      - name: id_item_compra
+        description: >-
+          Identificador do registro como vem da fonte; chave desta Silver. Não
+          confundir com id_compra_item. Observado nos dados locais: há mais de um
+          id_item_compra para o mesmo item de compra (id_compra, numero_item_compra).
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - unique
+      - name: numero_item_compra
+        description: Número do item na compra, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: ni_fornecedor
+        description: >-
+          Identificador do fornecedor como veio da fonte, sem máscara nem
+          normalização. O formato varia: observado nos dados locais, a maioria com 14
+          dígitos, parte com 11 e outros padrões.
+        meta: {classificacao: pessoal}
+      - name: codigo_item_catalogo
+        description: Código do item no catálogo de materiais, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: quantidade
+        description: >-
+          Quantidade, como informada pela fonte, sem soma nem recálculo. Observado nos
+          dados locais: 312 quantidades menores ou iguais a zero; a Silver não as
+          filtra.
+        meta: {classificacao: publico}
+      - name: preco_unitario
+        description: >-
+          Preço unitário, como informado pela fonte, sem recálculo. Moeda não
+          documentada. Observado nos dados locais: 230 preços menores ou iguais a
+          zero; a Silver não os filtra.
+        meta: {classificacao: publico}
+      - name: descricao_item
+        description: Descrição do item, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: sigla_unidade_fornecimento
+        description: Sigla da unidade de fornecimento, como informada pela fonte. Pode ser nula.
+        meta: {classificacao: publico}
+      - name: nome_unidade_fornecimento
+        description: >-
+          Nome da unidade de fornecimento, como informado pela fonte. Pode ser nulo;
+          observado nos dados locais, também quando a sigla vem preenchida.
+        meta: {classificacao: publico}
+      - name: capacidade_unidade_fornecimento
+        description: >-
+          Capacidade da unidade de fornecimento, como informada pela fonte. Unidade e
+          significado do valor zero não documentados; observado nos dados locais,
+          zero na maior parte das linhas.
+        meta: {classificacao: publico}
+      - name: sigla_unidade_medida
+        description: >-
+          Sigla da unidade de medida, como informada pela fonte. Pode ser nula;
+          observado nos dados locais, nula na maior parte das linhas. Relação com a
+          unidade de fornecimento não documentada.
+        meta: {classificacao: publico}
+      - name: nome_unidade_medida
+        description: >-
+          Nome da unidade de medida. Nula em todas as ingestões observadas; o DuckDB
+          lê a coluna, sem valor, como INTEGER.
+        meta: {classificacao: publico}
+      - name: criterio_julgamento
+        description: >-
+          Código do critério de julgamento, como informado pela fonte. Significado
+          dos códigos não documentado. Observado nos dados locais: parte das linhas
+          vem só com espaços; a Silver não normaliza.
+        meta: {classificacao: publico}
+      - name: percentual_maior_desconto
+        description: >-
+          Percentual de maior desconto, como informado pela fonte, sem recálculo.
+          Observado nos dados locais: valores de 0 a 418,88.
+        meta: {classificacao: publico}
+      - name: nome_fornecedor
+        description: Nome do fornecedor, como informado pela fonte.
+        meta: {classificacao: pessoal}
+      - name: marca
+        description: >-
+          Marca do item, em texto livre, como informada pela fonte. Pode ser nula.
+          Observado nos dados locais: há valores vazios e só com espaços; a Silver
+          não normaliza.
+        meta: {classificacao: publico}
+      - name: data_resultado
+        description: Data do resultado em texto AAAA-MM-DD, sem conversão para tipo de data.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao_item
+        description: >-
+          Data e hora da atualização do item na origem, em texto ISO 8601
+          (AAAA-MM-DDTHH:MM:SS, com ou sem fração; observado nos dados locais, fração
+          de 1 a 6 dígitos e uma linha sem fração), preservadas como recebidas.
+        meta: {classificacao: publico}
+      - name: codigo_uasg
+        description: Código da UASG, como informado pela fonte, em texto.
+        meta: {classificacao: publico}
+      - name: nome_uasg
+        description: Nome da UASG, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_orgao
+        description: Código do órgão, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: nome_orgao
+        description: Nome do órgão, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: estado
+        description: Sigla da unidade da federação, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_municipio
+        description: Código do município, como informado pela fonte. Pode ser nulo.
+        meta: {classificacao: publico}
+      - name: municipio
+        description: Nome do município, como informado pela fonte. Pode ser nulo.
+        meta: {classificacao: publico}
+      - name: poder
+        description: >-
+          Poder, em sigla, como informado pela fonte. Pode ser nulo. Significado das
+          siglas não documentado.
+        meta: {classificacao: publico}
+      - name: esfera
+        description: >-
+          Esfera, em sigla, como informada pela fonte. Pode ser nula. Significado das
+          siglas não documentado.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao_uasg
+        description: >-
+          Data e hora da atualização da UASG na origem, em texto ISO 8601
+          (AAAA-MM-DDTHH:MM:SS; observado nos dados locais, sem fração), preservadas
+          como recebidas.
+        meta: {classificacao: publico}
+      - name: codigo_classe
+        description: Código da classe do catálogo de materiais, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: nome_classe
+        description: Nome da classe do catálogo de materiais, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: id_compra_item
+        description: >-
+          Identificador do item da compra, em texto, como informado pela fonte; não é
+          a chave desta Silver. Observado nos dados locais: na maior parte das linhas é
+          o id_compra seguido do numero_item_compra com 5 dígitos, e há mais de um
+          id_item_compra para o mesmo id_compra_item.
+        meta: {classificacao: publico}
+      - name: objeto_compra
+        description: Objeto da compra, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: descricao_detalhada_item
+        description: >-
+          Descrição detalhada do item, em texto livre, como informada pela fonte.
+          Observado nos dados locais: vazia em parte das linhas; a Silver não
+          normaliza.
+        meta: {classificacao: publico}
+      - name: data_atualizacao_fato
+        description: >-
+          Data e hora em texto ISO 8601 (AAAA-MM-DDTHH:MM:SS, com ou sem fração;
+          observado nos dados locais, fração de 1 a 6 dígitos e uma linha sem fração),
+          preservadas como recebidas. Significado não documentado.
+        meta: {classificacao: publico}
+      - name: codigo_pdm
+        description: >-
+          Código do PDM (padrão descritivo de material) do item, em texto, como
+          informado pela fonte. A ingestão usa esta coluna para saber quais PDMs já
+          têm preço na raw.
+        meta: {classificacao: publico}
+      - name: nome_pdm
+        description: >-
+          Nome do PDM, como informado pela fonte. Observado nos dados locais: há
+          código de PDM com mais de um nome.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        meta: {classificacao: publico}

@@ -5,7 +5,7 @@ from typing import Any
 from airflow.sdk import dag, task
 from batching import chunked
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import RawIndisponivel, distinct_raw_values, write_raw, asset_raw
+from landing_zone import RawIndisponivel, asset_raw, distinct_raw_values, write_raw
 
 SISTEMA = "compras_gov"
 BLOCK_SIZE = 100
@@ -13,6 +13,7 @@ JANELA_DIAS = 14
 LIMITE_REGISTROS = 20_000
 ENDPOINT_PRECO = "/modulo-pesquisa-preco/1_consultarMaterial"
 ENTIDADE_PRECO = "pesquisa_preco_material"
+PK = ["idItemCompra"]
 
 default_args = {
     "owner": "mgi",
@@ -49,7 +50,7 @@ def _janela(context: dict) -> dict[str, str]:
 def _gravar(registros: list[dict], metricas: Counter[str]) -> None:
     """Grava os registros acumulados num Parquet e esvazia a lista."""
     if registros:
-        write_raw(SISTEMA, ENTIDADE_PRECO, registros)
+        write_raw(SISTEMA, ENTIDADE_PRECO, registros, primary_key=PK)
         metricas["preco_arquivos"] += 1
         registros.clear()
 
@@ -162,7 +163,7 @@ def pesquisa_preco_material_dag() -> None:
         logging.info("Lote %s: %s", filtro or "histórico completo", dict(metricas))
         return dict(metricas)
 
-    @task
+    @task(outlets=[asset_raw(SISTEMA, ENTIDADE_PRECO)])
     def validate(results: Any) -> None:
         total: Counter[str] = Counter()
         for metricas in results:

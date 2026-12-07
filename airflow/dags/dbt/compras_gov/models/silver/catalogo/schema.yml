@@ -635,3 +635,50 @@ models:
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
         meta: {classificacao: publico}
+
+  - name: slv_classe_servico
+    description: >-
+      Classes da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
+      acumula uma linha por classe a cada ingestão; esta Silver mantém a mais
+      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      A ingestão consulta as classes sem filtro de situação.
+      Granularidade: uma linha por classe.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: codigo_grupo
+        description: Código do grupo ao qual a classe pertence.
+        meta: {classificacao: publico}
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_grupo_servico')
+                field: codigo_grupo
+              config:
+                severity: warn
+      - name: nome_grupo
+        description: Nome do grupo ao qual a classe pertence, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_classe
+        description: Código da classe de serviço; identifica o registro na fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - unique
+      - name: nome_classe
+        description: Nome da classe de serviço, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: status_grupo
+        description: >-
+          Campo statusGrupo do registro da classe, como informado pela fonte na última
+          ingestão em que a classe apareceu. O valor varia entre classes do mesmo grupo.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        meta: {classificacao: publico}

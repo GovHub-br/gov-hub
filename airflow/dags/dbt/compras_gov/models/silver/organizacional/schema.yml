@@ -129,3 +129,167 @@ models:
           versão mantida: a mais recente de cada co_orgao.
         meta:
           classificacao: publico
+  - name: slv_uasg
+    description: >
+      UASGs (Unidades Administrativas de Serviços Gerais) do Compras.gov.br. Uma
+      linha por UASG. A Bronze acumula uma linha por ingestão; esta Silver deduplica
+      pela chave conformada co_uasg e mantém a versão mais recente (dt_ingest), com
+      todas as colunas da Bronze renomeadas para snake_case. Expõe co_orgao, que liga
+      a UASG ao órgão. Granularidade: um registro por código de UASG.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: co_uasg
+        description: >-
+          Código da UASG. Unidade Administrativa de Serviços Gerais — unidade que
+          executa compras e contratos no SIASG/Compras.gov.br. Subordinada a um órgão
+          (co_orgao). Normalizada a partir da coluna de origem 'codigoUasg': só dígitos,
+          com zeros à esquerda até 6 posições. Chave da deduplicação desta Silver.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - unique
+      - name: co_orgao
+        description: >-
+          Código do órgão ao qual a UASG pertence. É a chave de agregação institucional
+          mais alta usada pelos sistemas estruturantes e cruza com co_orgao de
+          slv_orgao. Normalizada a partir da coluna de origem 'codigoOrgao': só dígitos,
+          com zeros à esquerda até 5 posições.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_orgao')
+                field: co_orgao
+      - name: codigo_uasg
+        description: >-
+          Código da UASG como informado pela fonte (codigoUasg), texto de 6 dígitos.
+          Para cruzar com outros sistemas, use co_uasg.
+        meta:
+          classificacao: publico
+      - name: nome_uasg
+        description: >-
+          Nome da UASG na ingestão mais recente.
+        meta:
+          classificacao: publico
+      - name: uso_sisg
+        description: >-
+          Indica se a UASG usa o SISG (Sistema de Serviços Gerais).
+        meta:
+          classificacao: publico
+      - name: adesao_siasg
+        description: >-
+          Indica se a UASG aderiu ao SIASG.
+        meta:
+          classificacao: publico
+      - name: sigla_uf
+        description: >-
+          Sigla da unidade da federação da UASG.
+        meta:
+          classificacao: publico
+      - name: codigo_municipio
+        description: >-
+          Código do município da UASG na tabela própria do SIASG, que não é o código do
+          IBGE (ver codigo_municipio_ibge).
+        meta:
+          classificacao: publico
+      - name: codigo_municipio_ibge
+        description: >-
+          Código IBGE do município da UASG. Pode ser nulo.
+        meta:
+          classificacao: publico
+      - name: nome_municipio_ibge
+        description: >-
+          Nome do município da UASG segundo o IBGE. Pode ser nulo.
+        meta:
+          classificacao: publico
+      - name: codigo_unidade_polo
+        description: >-
+          Código da UASG polo à qual esta se subordina; 0 quando não há polo.
+        meta:
+          classificacao: publico
+      - name: nome_unidade_polo
+        description: >-
+          Nome da UASG polo. Nulo quando não há polo.
+        meta:
+          classificacao: publico
+      - name: codigo_unidade_espelho
+        description: >-
+          Código da UASG espelho desta; 0 quando não há espelho, o caso da maioria.
+        meta:
+          classificacao: publico
+      - name: nome_unidade_espelho
+        description: >-
+          Nome da UASG espelho. Nulo quando não há espelho.
+        meta:
+          classificacao: publico
+      - name: uasg_cadastradora
+        description: >-
+          Indica se a UASG é cadastradora no SIASG.
+        meta:
+          classificacao: publico
+      - name: cnpj_cpf_uasg
+        description: >-
+          CNPJ da UASG, como texto. Em geral vazio, "0" ou só zeros quando a UASG não
+          tem CNPJ próprio.
+        meta:
+          classificacao: publico
+      - name: codigo_orgao
+        description: >-
+          Código do órgão como informado pela fonte (codigoOrgao), inteiro e sem
+          normalização. Para cruzar com outros sistemas, use co_orgao.
+        meta:
+          classificacao: publico
+      - name: cnpj_cpf_orgao
+        description: >-
+          CNPJ do órgão da UASG, como texto só com dígitos. A fonte perde os zeros à
+          esquerda e usa "0" quando não há documento.
+        meta:
+          classificacao: publico
+      - name: cnpj_cpf_orgao_vinculado
+        description: >-
+          CNPJ do órgão vinculado, com as mesmas ressalvas de cnpj_cpf_orgao. Nulo
+          quando não há vínculo.
+        meta:
+          classificacao: publico
+      - name: cnpj_cpf_orgao_superior
+        description: >-
+          CNPJ do órgão superior, com as mesmas ressalvas de cnpj_cpf_orgao; "0" quando
+          o superior é um agrupamento sem CNPJ. Pode ser nulo.
+        meta:
+          classificacao: publico
+      - name: codigo_siorg
+        description: >-
+          Código da unidade no SIORG, como texto. Vazio na maioria das UASGs.
+        meta:
+          classificacao: publico
+      - name: status_uasg
+        description: >-
+          Indica se a UASG está ativa. Sempre verdadeiro, porque a ingestão só consulta
+          UASGs ativas.
+        meta:
+          classificacao: publico
+      - name: data_implantacao_sidec
+        description: >-
+          Data de implantação do SIDEC na UASG, como texto ISO 8601 com fuso. Pode ser
+          nulo.
+        meta:
+          classificacao: publico
+      - name: data_hora_movimento
+        description: >-
+          Data e hora da última movimentação do cadastro da UASG na fonte, como texto
+          ISO 8601 sem fuso.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: >-
+          Data e hora em que o registro foi gravado na raw pela DAG de ingestão. É a
+          versão mantida: a mais recente de cada co_uasg.
+        meta:
+          classificacao: publico

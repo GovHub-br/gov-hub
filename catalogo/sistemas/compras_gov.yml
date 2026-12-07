@@ -35,7 +35,7 @@ entidades:
     granularidade: um registro por código de UASG
     dominio: organizacional
     dag: uasg_ingest_dag
-    origem_atual: compras_gov.raw_uasg
+    origem_atual: 001_bnz_compras_gov.uasg
     chave_primaria: [codigouasg]
     classificacao: publico
     chaves:

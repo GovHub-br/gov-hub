@@ -534,3 +534,51 @@ models:
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
         meta: {classificacao: publico}
+
+  - name: slv_divisao_servico
+    description: >-
+      Divisões da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
+      acumula uma linha por divisão a cada ingestão; esta Silver mantém a mais
+      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      A ingestão consulta só divisões ativas (statusDivisao=true): uma divisão
+      inativada deixa de chegar, e aqui fica a última versão recebida.
+      Granularidade: uma linha por divisão.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: codigo_secao
+        description: Código da seção à qual a divisão pertence.
+        meta: {classificacao: publico}
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_secao_servico')
+                field: codigo_secao
+              config:
+                severity: warn
+      - name: nome_secao
+        description: Nome da seção à qual a divisão pertence, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_divisao
+        description: Código da divisão de serviço; identifica o registro na fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - unique
+      - name: nome_divisao
+        description: Nome da divisão de serviço, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: status_divisao
+        description: >-
+          Situação da divisão na última ingestão em que apareceu (verdadeiro quando ativa).
+          A ingestão só traz divisões ativas, então uma divisão inativada na origem mantém o último valor.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        meta: {classificacao: publico}

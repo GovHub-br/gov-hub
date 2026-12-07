@@ -730,3 +730,106 @@ models:
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
         meta: {classificacao: publico}
+
+  - name: slv_item_servico
+    description: >-
+      Itens (serviços) do catálogo de serviços do Compras.gov.br. A Bronze
+      acumula uma linha por serviço a cada ingestão; esta Silver mantém a mais
+      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      A ingestão consulta os serviços sem filtro de situação. A hierarquia tem
+      profundidade variável: nem todo serviço chega à classe ou à subclasse.
+      Granularidade: uma linha por serviço.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: codigo_secao
+        description: Código da seção à qual o serviço pertence.
+        meta: {classificacao: publico}
+      - name: nome_secao
+        description: Nome da seção à qual o serviço pertence, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_divisao
+        description: Código da divisão à qual o serviço pertence.
+        meta: {classificacao: publico}
+      - name: nome_divisao
+        description: Nome da divisão à qual o serviço pertence, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_grupo
+        description: Código do grupo ao qual o serviço pertence.
+        meta: {classificacao: publico}
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_grupo_servico')
+                field: codigo_grupo
+              config:
+                severity: warn
+      - name: nome_grupo
+        description: Nome do grupo ao qual o serviço pertence, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_classe
+        description: >-
+          Código da classe à qual o serviço pertence. Pode ser nulo: nem todo serviço
+          chega a esse nível da hierarquia.
+        meta: {classificacao: publico}
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_classe_servico')
+                field: codigo_classe
+              config:
+                severity: warn
+      - name: nome_classe
+        description: >-
+          Nome da classe à qual o serviço pertence, como informado pela fonte. Pode ser
+          nulo: nem todo serviço chega a esse nível da hierarquia.
+        meta: {classificacao: publico}
+      - name: codigo_subclasse
+        description: >-
+          Código da subclasse à qual o serviço pertence. Pode ser nulo: nem todo serviço
+          chega a esse nível da hierarquia.
+        meta: {classificacao: publico}
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_subclasse_servico')
+                field: codigo_subclasse
+              config:
+                severity: warn
+      - name: nome_subclasse
+        description: >-
+          Nome da subclasse à qual o serviço pertence, como informado pela fonte. Pode
+          ser nulo: nem todo serviço chega a esse nível da hierarquia.
+        meta: {classificacao: publico}
+      - name: codigo_servico
+        description: Código do serviço; identifica o registro na fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - unique
+      - name: nome_servico
+        description: Nome do serviço, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_cpc
+        description: >-
+          Código CPC do nível mais detalhado em que o serviço foi classificado, como
+          informado pela fonte: 3 dígitos indicam grupo; 4, classe; 5, subclasse. O nível
+          se lê pelo tamanho do número (a coluna é numérica). Normalmente coincide com o
+          código do nível mais fundo preenchido (subclasse, classe ou grupo).
+        meta: {classificacao: publico}
+      - name: exclusivo_central_compras
+        description: Indicador exclusivoCentralCompras do serviço, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: status_servico
+        description: >-
+          Situação do serviço na última ingestão em que apareceu (verdadeiro quando ativo).
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        meta: {classificacao: publico}

@@ -81,8 +81,11 @@ class TestAssetsDaRaw:
     ) -> None:
         """A duckdb_<orgao>_transform_dag é agendada pelo Asset da raw de cada
         Bronze em Parquet. A DAG de ingestão da entidade (a do catálogo) precisa
-        emiti-lo numa task que só roda depois de todas as outras, senão a
-        transformação leria uma raw com lotes faltando.
+        emiti-lo numa task que só roda depois de todas as que gravam na raw, senão
+        a transformação leria uma raw com lotes faltando. Tasks depois dela são
+        aceitas se não gravam na raw, como o `eh_domingo >> end` da orgao, que
+        dispara o PGC aos domingos: por ser short-circuit, a emissão não pode
+        ficar depois dele, ou só aconteceria aos domingos.
         """
         import landing_zone
 
@@ -93,5 +96,12 @@ class TestAssetsDaRaw:
         asset = landing_zone.asset_raw("compras_gov", entidade)
         emissoras = [t for t in dag.tasks if asset in t.outlets]
         assert len(emissoras) == 1, [t.task_id for t in emissoras]
-        anteriores = emissoras[0].get_flat_relative_ids(upstream=True)
-        assert anteriores == {t.task_id for t in dag.tasks} - {emissoras[0].task_id}
+        emissora = emissoras[0]
+        anteriores = emissora.get_flat_relative_ids(upstream=True)
+        posteriores = emissora.get_flat_relative_ids(upstream=False)
+        # Nenhuma task fica fora da cadeia: ou roda antes, ou depois da emissora.
+        assert anteriores | posteriores == {t.task_id for t in dag.tasks} - {
+            emissora.task_id
+        }
+        # As que gravam lotes (fetch_*) precisam estar todas antes.
+        assert not {t for t in posteriores if t.startswith("fetch")}, posteriores

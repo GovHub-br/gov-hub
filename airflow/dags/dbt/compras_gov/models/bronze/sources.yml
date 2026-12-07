@@ -203,15 +203,6 @@ sources:
           classificacao: publico
           dag_ingestao: catalogo_servico_natureza_despesa_ingest_dag
 
-      - name: orgao
-        identifier: raw_orgao
-        description: >
-            Órgãos cadastrados no Compras.gov.br. Uma linha por órgão. Granularidade: um
-            registro por código de órgão.
-        meta:
-          classificacao: publico
-          dag_ingestao: orgao_ingest_dag
-
       - name: pdm_material
         identifier: raw_pdm_material
         description: >
@@ -346,3 +337,14 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
+
+      - name: orgao
+        identifier: orgao
+        description: >
+            Órgãos cadastrados no Compras.gov.br, ativos e inativos. Em object storage,
+            um órgão inativado mantém a linha ativa antiga: o status atual é o do
+            registro mais recente por dt_ingest. Granularidade: um registro por código
+            de órgão.
+        meta:
+          classificacao: publico
+          dag_ingestao: orgao_ingest_dag

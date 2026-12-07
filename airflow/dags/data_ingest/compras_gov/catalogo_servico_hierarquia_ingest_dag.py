@@ -7,7 +7,7 @@ from airflow.sdk import dag, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import write_raw
+from landing_zone import asset_raw, write_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -133,6 +133,14 @@ def catalogo_servico_hierarquia_dag() -> None:
         else:
             logging.info("[%s] Validação OK: ingeridos=%s", endpoint, total_ingerido)
 
+    @task(outlets=[asset_raw(SISTEMA, entidade) for _, _, entidade, _ in ENDPOINTS])
+    def avisar_raw_completa() -> None:
+        logging.info(
+            "Raw da hierarquia de serviço completa: %s",
+            ", ".join(entidade for _, _, entidade, _ in ENDPOINTS),
+        )
+
+    validacoes = []
     for endpoint, query_params, entidade, pk in ENDPOINTS:
         slug = entidade.replace("_", "-")
         starts = get_page_starts.override(task_id=f"get_page_starts_{slug}")(
@@ -145,7 +153,13 @@ def catalogo_servico_hierarquia_dag() -> None:
             )
             .expand(pagina_inicio=starts)
         )
-        validate.override(task_id=f"validate_{slug}")(results=results, endpoint=endpoint)
+        validacoes.append(
+            validate.override(task_id=f"validate_{slug}")(
+                results=results, endpoint=endpoint
+            )
+        )
+
+    validacoes >> avisar_raw_completa()
 
 
 catalogo_servico_hierarquia_dag()

@@ -7,7 +7,7 @@ from airflow.sdk import dag, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import write_raw
+from landing_zone import asset_raw, write_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -35,7 +35,7 @@ default_args = {
     description=(
         "Ingere UASGs (unidades gestoras) da API do Compras.gov.br para a zona raw."
     ),
-    tags=["sistema:compras_gov", "camada:raw", "dominio:uasg"],
+    tags=["sistema:compras_gov", "camada:raw", "dominio:organizacional"],
 )
 def uasg_dag() -> None:
     @task
@@ -102,9 +102,15 @@ def uasg_dag() -> None:
                 "[%s] Validação OK: total de registros=%s", ENDPOINT, total_registros
             )
 
+    # Só roda depois de tudo: avisa a duckdb_<orgao>_transform_dag que a raw está
+    # completa. Lote que falha ou validação que reprova não dispara a transformação.
+    @task(outlets=[asset_raw(SISTEMA, ENTIDADE)])
+    def avisar_raw_completa() -> None:
+        logging.info("[%s] Raw de %s completa.", ENDPOINT, ENTIDADE)
+
     starts = get_page_starts()
     results = fetch_block.expand(pagina_inicio=starts)
-    validate(results)
+    validate(results) >> avisar_raw_completa()
 
 
 uasg_dag()

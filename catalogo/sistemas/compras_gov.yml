@@ -322,8 +322,8 @@ entidades:
     granularidade: uma linha por serviço e unidade de medida
     dominio: catalogo
     dag: catalogo_servico_und_medida_ingest_dag
-    origem_atual: compras_gov.raw_und_medida_servico
-    chave_primaria: [codigoservico, siglaunidademedida]
+    origem_atual: 001_bnz_compras_gov.und_medida_servico
+    chave_primaria: [codigoServico, siglaUnidadeMedida]
     classificacao: publico
     chaves: []
 

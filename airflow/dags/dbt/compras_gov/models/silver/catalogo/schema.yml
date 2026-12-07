@@ -318,3 +318,88 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+  - name: slv_unidade_fornecimento_material
+    description: >-
+      Unidades de fornecimento associadas aos PDMs do catálogo de materiais.
+      A origem não tem código próprio da unidade: cada PDM numera as suas
+      posições, e o conteúdo de uma posição (sigla, medida, capacidade) muda
+      com o tempo. A API devolve, na mesma resposta, versões antigas da
+      posição; esta Silver mantém a de dataHoraAtualizacao mais recente
+      (dt_ingest desempata entre lotes), com as colunas da Bronze em
+      snake_case e os mesmos tipos. Granularidade: um registro por PDM e
+      posição sequencial, na versão vigente.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [codigo_pdm, numero_sequencial_unidade_fornecimento]
+    columns:
+      - name: codigo_pdm
+        description: >-
+          Código do PDM ao qual a unidade de fornecimento está associada.
+          Primeira parte da chave composta.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_pdm_material')
+                field: codigo_pdm
+      - name: numero_sequencial_unidade_fornecimento
+        description: >-
+          Posição da unidade de fornecimento dentro do PDM. Segunda parte da
+          chave composta. Não identifica a unidade em si: a mesma unidade pode
+          ocupar várias posições do PDM, e uma posição pode mudar de unidade
+          entre versões.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+      - name: sigla_unidade_fornecimento
+        description: Sigla da unidade de fornecimento na versão vigente.
+        meta:
+          classificacao: publico
+      - name: nome_unidade_fornecimento
+        description: Nome da unidade de fornecimento na versão vigente.
+        meta:
+          classificacao: publico
+      - name: descricao_unidade_fornecimento
+        description: Descrição da unidade de fornecimento na versão vigente.
+        meta:
+          classificacao: publico
+      - name: sigla_unidade_medida
+        description: >-
+          Sigla da unidade de medida da unidade de fornecimento. Nula na maior
+          parte dos registros: a origem só a preenche quando a unidade tem
+          capacidade mensurável.
+        meta:
+          classificacao: publico
+      - name: capacidade_unidade_fornecimento
+        description: >-
+          Capacidade da unidade de fornecimento, na unidade de medida. A origem
+          entrega como decimal e deixa nula em parte dos registros.
+        meta:
+          classificacao: publico
+      - name: status_unidade_fornecimento_pdm
+        description: Status da associação entre a unidade de fornecimento e o PDM.
+        meta:
+          classificacao: publico
+      - name: status_unidade_fornecimento
+        description: Status da unidade de fornecimento em si.
+        meta:
+          classificacao: publico
+      - name: data_hora_atualizacao
+        description: >-
+          Data e hora da atualização da versão vigente na origem. É o critério
+          da deduplicação, não parte da chave.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

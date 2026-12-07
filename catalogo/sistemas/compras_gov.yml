@@ -213,11 +213,13 @@ entidades:
 
   unidade_fornecimento_material:
     descricao: Unidades de fornecimento associadas aos PDMs.
-    granularidade: uma linha por PDM e unidade de fornecimento
+    granularidade: >-
+      uma linha por PDM e posição sequencial de unidade de fornecimento, por
+      versão (dataHoraAtualizacao); a Silver mantém a versão vigente
     dominio: catalogo
     dag: catalogo_material_unidade_fornecimento_ingest_dag
     origem_atual: 001_bnz_compras_gov.unidade_fornecimento_material
-    chave_primaria: []
+    chave_primaria: [codigopdm, numerosequencialunidadefornecimento]
     classificacao: publico
     chaves: []
 

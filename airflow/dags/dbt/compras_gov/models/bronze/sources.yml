@@ -344,7 +344,8 @@ sources:
         identifier: unidade_fornecimento_material
         description: >
             Unidades de fornecimento associadas aos PDMs. Granularidade: uma linha por
-            PDM e unidade de fornecimento.
+            PDM e posição sequencial de unidade de fornecimento, por versão
+            (dataHoraAtualizacao); a Silver mantém a versão vigente.
         meta:
           classificacao: publico
           dag_ingestao: catalogo_material_unidade_fornecimento_ingest_dag

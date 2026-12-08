@@ -613,3 +613,66 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+  - name: caracteristicas_material
+    description: >-
+      Camada Bronze das Características dos itens de material do
+      Compras.gov.br. Preserva os registros retornados pela API sem aplicação
+      de regras de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: codigoItem
+        description: Código do item de material ao qual a característica pertence.
+        meta:
+          classificacao: publico
+      - name: itemSustentavel
+        description: Indica se o item é classificado como sustentável.
+        meta:
+          classificacao: publico
+      - name: statusItem
+        description: Indica se o item está ativo na origem.
+        meta:
+          classificacao: publico
+      - name: codigoCaracteristica
+        description: "Código da característica, alfanumérico (ex.: BNAP)."
+        meta:
+          classificacao: publico
+      - name: nomeCaracteristica
+        description: "Nome da característica (ex.: TENSÃO ALIMENTAÇÃO)."
+        meta:
+          classificacao: publico
+      - name: statusCaracteristica
+        description: Indica se a característica está ativa na origem.
+        meta:
+          classificacao: publico
+      - name: codigoValorCaracteristica
+        description: Código do valor que o item assume na característica.
+        meta:
+          classificacao: publico
+      - name: nomeValorCaracteristica
+        description: "Valor que o item assume na característica (ex.: BIVOLT)."
+        meta:
+          classificacao: publico
+      - name: statusValorCaracteristica
+        description: Indica se o valor da característica está ativo na origem.
+        meta:
+          classificacao: publico
+      - name: numeroCaracteristica
+        description: Posição da característica na descrição do item.
+        meta:
+          classificacao: publico
+      - name: siglaUnidadeMedida
+        description: Sigla da unidade de medida do valor, quando houver.
+        meta:
+          classificacao: publico
+      - name: dataHoraAtualizacao
+        description: Data e hora da última atualização do registro na origem.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

@@ -266,8 +266,8 @@ sources:
       - name: caracteristicas_material
         identifier: caracteristicas_material
         description: >
-            Características dos itens e seus valores. Granularidade: uma linha por item,
-            característica e valor de característica.
+            Características dos itens e seus valores. Granularidade: uma linha por item
+            e característica; cada item tem um único valor por característica.
         meta:
           classificacao: publico
           dag_ingestao: catalogo_material_caracteristicas_ingest_dag

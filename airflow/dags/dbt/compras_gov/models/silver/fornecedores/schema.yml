@@ -99,3 +99,56 @@ models:
           Marca de ingestão da versão escolhida para o cnpj, como texto, como veio da Bronze.
         meta:
           classificacao: publico
+
+  - name: slv_fornecedor_socio
+    description: >-
+      Sócios dos fornecedores pessoa jurídica do Compras.gov.br, um por linha,
+      abertos da lista socios da Bronze na versão mais recente de cada cnpj, sem
+      histórico; a versão é escolhida como em slv_fornecedor. A fonte não dá chave
+      ao sócio: posicao é a ordem dele na lista e só identifica a linha dentro
+      dessa versão.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: pessoal
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [cnpj, posicao]
+    columns:
+      - name: cnpj
+        description: >-
+          CNPJ do fornecedor ao qual o sócio está ligado, como veio da fonte. Não nulo.
+        meta:
+          classificacao: pessoal
+        # Classificação pendente de decisão (publico ou pessoal); pessoal até decidir, como no pai.
+        data_tests:
+          - not_null
+      - name: posicao
+        description: >-
+          Ordem do sócio na lista da fonte, a partir de 1. Com cnpj, identifica a linha nesta Silver.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+      - name: nome
+        description: >-
+          Nome do sócio, pessoa física ou jurídica, como veio da fonte; a Silver não normaliza. Observado nos dados locais: mascarado na fonte na maior parte dos sócios.
+        meta:
+          classificacao: pessoal
+      - name: tipo_pessoa
+        description: >-
+          Papel do sócio no fornecedor, como veio da fonte (o campo na fonte se chama tipoPessoa); significado não documentado.
+        meta:
+          classificacao: publico
+      - name: numero_participacao_acionaria
+        description: >-
+          Participação acionária do sócio, como veio da fonte; unidade não documentada. Observado nos dados locais: nula em parte dos sócios, em geral entre 0 e 100, e 6 linhas acima de 100 (até 500) somando todas as cargas.
+        meta:
+          classificacao: pessoal
+      - name: data_hora_desvinculacao
+        description: >-
+          Data e hora da desvinculação do sócio, como texto, sem conversão. Observado nos dados locais: nula em todos os sócios.
+        meta:
+          classificacao: publico

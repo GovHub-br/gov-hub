@@ -144,8 +144,10 @@ models:
 
       - name: statusOrgao
         description: >-
-          Indica se o órgão está ativo. Sempre verdadeiro aqui, porque a
-          orgao_ingest_dag consulta a API com statusOrgao=true.
+          Indica se o órgão está ativo. A orgao_ingest_dag ingere ativos e
+          inativos, e a Bronze guarda o histórico: um órgão inativado mantém as
+          linhas antigas como ativo. O status atual é o do registro mais recente
+          por dt_ingest, já resolvido na Silver slv_orgao.
         meta:
           classificacao: publico
 

@@ -135,6 +135,14 @@ def catalogo_servico_hierarquia_dag() -> None:
 
     @task(outlets=[asset_raw(SISTEMA, entidade) for _, _, entidade, _ in ENDPOINTS])
     def avisar_raw_completa() -> None:
+        """Emite de uma vez os Assets da raw de todas as entidades da hierarquia.
+
+        Usa a trigger rule padrão (ALL_SUCCESS), por escolha: se a ingestão ou a validação
+        de qualquer entidade da hierarquia falhar, nenhum Asset é emitido e a Silver de nenhuma delas
+        dispara nesta execução, mesmo das que ingeriram bem. Isso vale só dentro desta DAG.
+        Entre DAGs, a duckdb_mgi_transform_dag agenda com AssetAny, então uma ingestão que
+        falhou em um domínio não deixa os outros parados.
+        """
         logging.info(
             "Raw da hierarquia de serviço completa: %s",
             ", ".join(entidade for _, _, entidade, _ in ENDPOINTS),

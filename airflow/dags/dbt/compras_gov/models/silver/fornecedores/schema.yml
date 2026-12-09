@@ -268,3 +268,55 @@ models:
           Marca de ingestão da versão escolhida para a pessoa, como texto, como veio da Bronze.
         meta:
           classificacao: publico
+
+  - name: slv_fornecedor_pf_linha_fornecimento
+    description: >-
+      Linhas de fornecimento dos fornecedores pessoa física do Compras.gov.br, uma
+      por linha, abertas da lista linhasFornecimento da Bronze na versão mais
+      recente de cada pessoa, sem histórico; a pessoa e a versão são escolhidas
+      como em slv_fornecedor_pf (cpf mascarado e nome, maior dt_ingest). Uma linha
+      por pessoa e par (codigo_catmat, codigo_catser). Herda a limitação do pai: o
+      cpf vem mascarado e não identifica a pessoa, então duas pessoas com a mesma
+      máscara e o mesmo nome ficam com as linhas de uma só. Observado nos dados
+      locais (3 cargas, de 29 a 30/11/2026): 318.967 linhas de fornecimento de
+      pessoa física por carga e 318.966 nesta Silver; a que falta é da chave de 2
+      linhas descrita em slv_fornecedor_pf.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: pessoal
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [cpf, nome_razao_social_fornecedor, codigo_catmat, codigo_catser]
+    columns:
+      - name: cpf
+        description: >-
+          CPF da pessoa física à qual a linha está ligada, como veio da fonte, mascarado na fonte. Com nome_razao_social_fornecedor, identifica a pessoa como em slv_fornecedor_pf. Não nulo.
+        meta:
+          classificacao: pessoal
+        data_tests:
+          - not_null
+      - name: nome_razao_social_fornecedor
+        description: >-
+          Nome da pessoa física à qual a linha está ligada, como veio da fonte; a Silver não normaliza. Com cpf, identifica a pessoa como em slv_fornecedor_pf. Não nulo.
+        meta:
+          classificacao: pessoal
+        data_tests:
+          - not_null
+      - name: codigo_catmat
+        description: >-
+          Código CATMAT da linha, como texto, como veio da fonte. Observado nos dados locais: tem 4 dígitos e é nulo quando a linha tem codigo_catser. Na maior parte dos códigos corresponde ao codigoClasse de classe_material (alguns não existem lá); os mesmos números existem em codigoPdm de pdm_material, mas as descrições não batem.
+        meta:
+          classificacao: pessoal
+      - name: codigo_catser
+        description: >-
+          Código CATSER da linha, como texto, como veio da fonte. Observado nos dados locais: de 2 a 5 dígitos, nulo quando a linha tem codigo_catmat, e quase todos os códigos existem em codigoServico de item_servico.
+        meta:
+          classificacao: pessoal
+      - name: descricao
+        description: >-
+          Descrição do material ou serviço, como veio da fonte; a Silver não normaliza. Observado nos dados locais: até 120 caracteres.
+        meta:
+          classificacao: pessoal

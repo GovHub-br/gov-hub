@@ -327,8 +327,8 @@ entidades:
     granularidade: uma linha por órgão e ano do Plano de Contratações Anual
     dominio: pgc
     dag: pgc_agregacao_ingest_dag
-    origem_atual: compras_gov.raw_pgc_agregacao
-    chave_primaria: []
+    origem_atual: 001_bnz_compras_gov.pgc_agregacao
+    chave_primaria: [orgao, ano]
     classificacao: publico
     chaves: 
       - chave: nu_cnpj

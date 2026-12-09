@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: slv_pgc_agregacao
+    description: >-
+      Dados agregados do Plano de Contratações Anual por órgão e ano, do módulo
+      PGC do Compras.gov.br. A Bronze acumula uma linha por órgão e ano a cada
+      consulta; esta Silver mantém a mais recente de cada par (maior dt_ingest)
+      e descarta registros sem órgão ou sem ano. A ingestão não aplica filtro de
+      status e, no modo incremental, consulta só o ano corrente.
+      Granularidade: uma linha por órgão e ano.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [orgao, ano]
+    columns:
+      - name: orgao
+        description: >-
+          CNPJ do órgão, como veio da fonte; com ano, identifica o registro. A Silver
+          não normaliza o formato (observado nos dados locais: 14 dígitos em todas as linhas).
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_orgao')
+                field: cnpj_cpf_orgao
+              config:
+                severity: warn
+      - name: ano
+        description: Ano do Plano de Contratações Anual; com orgao, identifica o registro.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: poder
+        description: >-
+          Código do poder do órgão, como informado pela fonte; o significado dos códigos
+          não é documentado. Pode ser nulo.
+        meta: {classificacao: publico}
+      - name: esfera
+        description: >-
+          Código da esfera do órgão, como informado pela fonte; o significado dos códigos
+          não é documentado. Pode ser nula.
+        meta: {classificacao: publico}
+      - name: data_hora_publicacao_pncp
+        description: Data e hora de publicação no PNCP, preservadas como recebidas.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização na origem, preservadas como recebidas.
+        meta: {classificacao: publico}
+      - name: quantidade_total_itens
+        description: >-
+          Quantidade total de itens informada pela fonte para o órgão e o ano; o critério
+          de contagem da fonte não é documentado.
+        meta: {classificacao: publico}
+      - name: valor_total_estimado
+        description: >-
+          Valor total estimado informado pela fonte para o órgão e o ano; o critério de
+          soma da fonte não é documentado.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        meta: {classificacao: publico}

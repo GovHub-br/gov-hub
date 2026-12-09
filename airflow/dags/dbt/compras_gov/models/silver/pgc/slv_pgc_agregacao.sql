@@ -1,0 +1,38 @@
+-- Tabela 002_slv_pgc.pgc_agregacao: o schema vem da pasta (ADR-0010) e a tabela é o nome
+-- do modelo sem a sigla `slv_` (generate_alias_name, ADR-0023). Database, materialização e
+-- a tag `duckdb` vêm de dbt_project.yml. A tag leva este nó para a
+-- duckdb_mgi_transform_dag, no target prod_duckdb, porque a Bronze lê Parquet.
+-- Silver tratada: a Bronze acumula uma linha por órgão e ano a cada consulta (as runs se
+-- repetem, e o retry de uma task consulta o bloco de novo); aqui fica a de maior dt_ingest
+-- de cada orgao e ano. Colunas e tipos da Bronze, só renomeados para snake_case, na ordem
+-- do Parquet. Sem desempate no row_number: nos dados observados, cada orgao e ano tem um
+-- único conteúdo e nenhum dt_ingest repetido.
+with
+    versionado as (
+        select
+            orgao,
+            ano,
+            poder,
+            esfera,
+            "dataHoraPublicacaoPncp" as data_hora_publicacao_pncp,
+            "dataHoraAtualizacao" as data_hora_atualizacao,
+            "quantidadeTotalItens" as quantidade_total_itens,
+            "valorTotalEstimado" as valor_total_estimado,
+            dt_ingest,
+            row_number() over (partition by orgao, ano order by dt_ingest desc) as nu_versao
+        from {{ ref("pgc_agregacao") }}
+        where orgao is not null and ano is not null
+    )
+
+select
+    orgao,
+    ano,
+    poder,
+    esfera,
+    data_hora_publicacao_pncp,
+    data_hora_atualizacao,
+    quantidade_total_itens,
+    valor_total_estimado,
+    dt_ingest
+from versionado
+where nu_versao = 1

@@ -1018,3 +1018,30 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+
+  - name: pgc_agregacao
+    description: >-
+      Camada Bronze dos dados agregados do Plano de Contratações Anual por órgão
+      e ano, do módulo PGC do Compras.gov.br. Preserva os registros retornados
+      pela API, uma linha por órgão e ano a cada consulta, sem aplicação de
+      regras de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: orgao
+        description: CNPJ do órgão, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: ano
+        description: Ano do Plano de Contratações Anual.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

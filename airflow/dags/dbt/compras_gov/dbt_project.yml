@@ -55,3 +55,5 @@ models:
           +tags: ["duckdb"]
         slv_resultado_itens_contratacoes:
           +tags: ["duckdb"]
+      pgc:
+        +tags: ["duckdb"]

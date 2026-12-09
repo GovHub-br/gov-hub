@@ -5,9 +5,8 @@ models:
     description: >
       Quanto cada órgão contrata, por unidade gestora e por fornecedor: responde
       "qual o volume de contratos de um órgão e com quem ele contrata". Construído
-      cruzando compras_gov.contratos, compras_gov.uasg, compras_gov.orgao,
-      compras_gov.fornecedor. Granularidade: herdada de compras_gov.contratos — uma
-      linha por unidade gestora, número de contrato e fornecedor. É a base do
+      cruzando compras_gov.contratos e compras_gov.fornecedor. Granularidade:
+      herdada de compras_gov.contratos — uma linha por unidade gestora, número de contrato e fornecedor. É a base do
       dataset publicado no Superset e do relatório mensal de contratações
       (ADR-0019); o recorte por órgão de cada consumidor é aplicado na publicação,
       não aqui.
@@ -43,11 +42,11 @@ models:
             Código do órgão. Código do órgão na estrutura organizacional do Poder
             Executivo federal. É a chave de agregação institucional mais alta usada
             pelos sistemas estruturantes — quase todo cruzamento "por órgão" passa por
-            ela. Normalizada a partir da coluna de origem 'codigoorgao'.
+            ela. Temporariamente nula: vinha do join com a Silver da UASG, que
+            migrou para o ramo DuckDB; volta quando contratações migrar.
         meta:
           classificacao: publico
-        data_tests:
-          - not_null
+        # sem teste not_null: coluna nula até a Gold voltar a cruzar com a UASG.
       - name: nu_cnpj
         description: >
             CNPJ. Cadastro Nacional da Pessoa Jurídica, sem máscara. Chave de cruzamento

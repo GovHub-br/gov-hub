@@ -86,9 +86,10 @@ class TestGrafoDbtRenderizado:
         dag = dagbag.dags["mgi_transform_dag"]
         tasks = {t.task_id for t in dag.tasks}
 
+        # (Órgão e UASG rodam no ramo DuckDB, não neste grafo.)
         # A Silver do pacote compras_gov e a Gold do próprio MGI, cada modelo
         # como sua própria task.
-        for modelo in ("contratos", "uasg", "orgao", "contratos_por_orgao"):
+        for modelo in ("contratos", "fornecedor", "contratos_por_orgao"):
             assert any(
                 t.startswith(modelo) for t in tasks
             ), f"modelo '{modelo}' não virou task: {sorted(tasks)}"
@@ -150,7 +151,8 @@ class TestSeparacaoPostgresDuckdb:
     def test_testes_com_dois_pais_rodam_depois_de_todos(self, dagbag, orgao) -> None:
         """Testes com dois pais, como um `relationships`: rodar junto com o teste
         do primeiro pai compararia a versão nova dele com a do outro pai da
-        execução anterior."""
+        execução anterior. O upstream é transitivo: com `AFTER_EACH`, o Cosmos liga
+        o teste destacado ao `.test` de cada pai, que já vem depois do `.run`."""
         dag = dagbag.dags[f"duckdb_{orgao}_transform_dag"]
         run = {
             _no(t)["unique_id"]: t.task_id for t in dag.tasks if t.task_id.endswith("run")
@@ -158,7 +160,8 @@ class TestSeparacaoPostgresDuckdb:
         for task in dag.tasks:
             pais = [p for p in _no(task)["depends_on"] if p.startswith("model.")]
             if _no(task)["resource_type"] == "test" and len(pais) > 1:
-                assert task.upstream_task_ids >= {run[p] for p in pais}, task.task_id
+                anteriores = task.get_flat_relative_ids(upstream=True)
+                assert anteriores >= {run[p] for p in pais}, task.task_id
 
     def test_dag_duckdb_roda_em_memoria(self, dagbag, orgao) -> None:
         for task in dagbag.dags[f"duckdb_{orgao}_transform_dag"].tasks:

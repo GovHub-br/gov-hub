@@ -41,3 +41,6 @@ models:
       +materialized: table
       arp:
         +tags: ["duckdb"]
+      # Órgão e UASG leem Parquet: a pasta inteira vai ao DuckDB.
+      organizacional:
+        +tags: ["duckdb"]

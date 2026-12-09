@@ -856,3 +856,37 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+
+  - name: fornecedor
+    description: >-
+      Camada Bronze dos fornecedores do Compras.gov.br: as linhas de todas as
+      ingestões da raw, sem regra de negócio. A ingestão consulta a API com
+      ativo=true. As listas socios e linhasFornecimento chegam da raw como
+      STRUCT[] e são gravadas como JSON pelo cast ::json, porque o DuckDB não
+      grava STRUCT no PostgreSQL anexado.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: pessoal
+    columns:
+      - name: cnpj
+        description: CNPJ do fornecedor pessoa jurídica, como veio da fonte; nulo nas demais linhas.
+        meta:
+          classificacao: pessoal
+      - name: cpf
+        description: CPF do fornecedor pessoa física, como veio da fonte (mascarado na fonte); nulo nas demais linhas.
+        meta:
+          classificacao: pessoal
+      - name: socios
+        description: Lista de sócios do fornecedor, em JSON, com os campos e valores da raw.
+        meta:
+          classificacao: pessoal
+      - name: linhasFornecimento
+        description: Lista de linhas de fornecimento do fornecedor, em JSON, com os campos e valores da raw.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro, como texto.
+        meta:
+          classificacao: publico

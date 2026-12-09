@@ -78,7 +78,7 @@ def test_cada_silver_fica_no_schema_do_proprio_dominio(arquivo):
 
 def test_silvers_que_ja_existiam_continuam_fora_do_ramo_duckdb():
     silver = config_modelos()["silver"]
-    for dominio in ("contratacoes", "fornecedores"):
+    for dominio in ("contratacoes",):
         assert dominio not in silver
     # Órgão e UASG leem Parquet: a pasta inteira vai ao DuckDB.
     assert silver["organizacional"] == {"+tags": ["duckdb"]}

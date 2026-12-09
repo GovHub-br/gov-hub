@@ -6,6 +6,9 @@ import sys
 # database, e a escrita da Variable derrubaria o import da DAG de transformação.
 # Sem cache o grafo é montado na hora — mais lento, mas é o que se quer no teste.
 os.environ.setdefault("AIRFLOW__COSMOS__ENABLE_CACHE", "False")
+# Sem cache, cada import da DAG de transformação roda `dbt deps` e `dbt ls`, o que
+# passa dos 30 s padrão do Airflow. O mesmo valor do docker-compose.yml.
+os.environ.setdefault("AIRFLOW__CORE__DAGBAG_IMPORT_TIMEOUT", "300")
 
 sys.path.insert(
     0,

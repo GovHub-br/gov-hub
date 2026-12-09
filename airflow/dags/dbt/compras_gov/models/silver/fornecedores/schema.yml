@@ -152,3 +152,43 @@ models:
           Data e hora da desvinculação do sócio, como texto, sem conversão. Observado nos dados locais: nula em todos os sócios.
         meta:
           classificacao: publico
+
+  - name: slv_fornecedor_linha_fornecimento
+    description: >-
+      Linhas de fornecimento dos fornecedores pessoa jurídica do Compras.gov.br,
+      uma por linha, abertas da lista linhasFornecimento da Bronze na versão mais
+      recente de cada cnpj, sem histórico; a versão é escolhida como em
+      slv_fornecedor. Uma linha por cnpj e par (codigo_catmat, codigo_catser).
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: pessoal
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [cnpj, codigo_catmat, codigo_catser]
+    columns:
+      - name: cnpj
+        description: >-
+          CNPJ do fornecedor, como veio da fonte. Não nulo.
+        meta:
+          classificacao: pessoal
+        # Classificação pendente de decisão (publico ou pessoal); pessoal até decidir, como no pai.
+        data_tests:
+          - not_null
+      - name: codigo_catmat
+        description: >-
+          Código CATMAT da linha, como texto, como veio da fonte. Observado nos dados locais: tem 4 dígitos e é nulo quando a linha tem codigo_catser. Na maior parte dos códigos corresponde ao codigoClasse de classe_material (alguns não existem lá); os mesmos números existem em codigoPdm de pdm_material, mas as descrições não batem.
+        meta:
+          classificacao: publico
+      - name: codigo_catser
+        description: >-
+          Código CATSER da linha, como texto, como veio da fonte. Observado nos dados locais: de 2 a 5 dígitos, corresponde ao codigoServico de item_servico na maior parte dos códigos, e é nulo quando a linha tem codigo_catmat.
+        meta:
+          classificacao: publico
+      - name: descricao
+        description: >-
+          Descrição do material ou serviço, como veio da fonte; a Silver não normaliza. Observado nos dados locais: até 120 caracteres.
+        meta:
+          classificacao: publico

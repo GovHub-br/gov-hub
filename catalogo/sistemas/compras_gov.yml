@@ -298,8 +298,8 @@ entidades:
     granularidade: uma linha por item
     dominio: catalogo
     dag: catalogo_servico_item_ingest_dag
-    origem_atual: compras_gov.raw_item_servico
-    chave_primaria: [codigoservico]
+    origem_atual: 001_bnz_compras_gov.item_servico
+    chave_primaria: [codigoServico]
     classificacao: publico
     chaves: []
 

@@ -380,3 +380,291 @@ models:
           Marca de ingestão da versão mantida, preservada da Bronze sem conversão de
           tipo. Uma por lote de ingestão.
         meta: {classificacao: publico}
+  - name: slv_itens_contratacoes
+    description: >-
+      Itens das contratações publicadas no PNCP sob a Lei 14.133, consultados no
+      Compras.gov.br. A Bronze acumula uma linha por versão do item a cada ingestão, e
+      a API pode devolver duas versões do mesmo item na mesma ingestão, antes e depois
+      do resultado. Esta Silver mantém, para cada numero_controle_pncp_compra e
+      numero_item_pncp, a versão de maior data_atualizacao_pncp e, entre versões com a
+      mesma data, a de maior dt_ingest; descarta registros com alguma das duas colunas
+      nula. A DAG de ingestão consulta os itens pela data de inclusão no PNCP, então as
+      colunas de fornecedor e de resultado podem ficar defasadas. Colunas e tipos da
+      Bronze, só renomeados para snake_case, com uma exceção: descricao_detalhada.
+      Granularidade: uma linha por item da contratação no PNCP.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: pessoal
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [numero_controle_pncp_compra, numero_item_pncp]
+    columns:
+      - name: id_compra
+        description: >-
+          Identificador da compra no Compras.gov.br, como informado pela fonte.
+          Observado nos dados locais (Silver): os 6 primeiros caracteres são iguais a
+          unidade_orgao_codigo_unidade em todas as linhas.
+        meta: {classificacao: publico}
+      - name: id_compra_item
+        description: >-
+          Identificador do item da compra no Compras.gov.br, como informado pela fonte.
+          Não identifica a linha. Observado nos dados locais (Silver): igual a id_compra
+          seguido de numero_item_compra com 5 dígitos em todas as linhas; 27
+          id_compra_item aparecem em duas contratações do PNCP, com
+          numero_controle_pncp_compra diferentes.
+        meta: {classificacao: publico}
+      - name: id_contratacao_pncp
+        description: >-
+          Identificador da contratação no PNCP, como informado pela fonte. Observado nos
+          dados locais (Silver): igual a numero_controle_pncp_compra em todas as linhas.
+        meta: {classificacao: publico}
+      - name: unidade_orgao_codigo_unidade
+        description: >-
+          Código da unidade do órgão na contratação, como informado pela fonte.
+          Observado nos dados locais (Silver): 6 caracteres em todas as linhas.
+        meta: {classificacao: publico}
+      - name: orgao_entidade_cnpj
+        description: >-
+          CNPJ do órgão ou entidade da contratação, como informado pela fonte.
+          Observado nos dados locais (Silver): igual aos 14 primeiros caracteres de
+          numero_controle_pncp_compra em todas as linhas.
+        meta: {classificacao: publico}
+      - name: numero_item_pncp
+        description: >-
+          Número do item na contratação do PNCP, como informado pela fonte; com
+          numero_controle_pncp_compra, chave desta Silver, não nula e única em par.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: numero_item_compra
+        description: Número do item na compra do Compras.gov.br, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: numero_grupo
+        description: Número do grupo do item na contratação, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: descricao_resumida
+        description: >-
+          Descrição resumida do item, em texto livre, como informada pela fonte; a
+          Silver não filtra nem mascara. Observado nos dados locais (Bronze acumulada,
+          valores distintos): endereços de e-mail em 12 valores.
+        meta: {classificacao: pessoal}
+      - name: material_ou_servico
+        description: >-
+          Código do tipo do item, como informado pela fonte, com o nome em
+          material_ou_servico_nome. Observado nos dados locais (Silver): M e S.
+        meta: {classificacao: publico}
+      - name: material_ou_servico_nome
+        description: >-
+          Nome do tipo do item, como informado pela fonte. Observado nos dados locais
+          (Silver): Material e Serviço.
+        meta: {classificacao: publico}
+      - name: codigo_classe
+        description: Código da classe do item, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_grupo
+        description: Código do grupo do item, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: cod_item_catalogo
+        description: Código do item no catálogo, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: descricao_detalhada
+        description: >-
+          Descrição detalhada do item, como informada pela fonte. Na Bronze e no Parquet
+          a coluna se chama descricaodetalhada: a fonte escreve o nome todo em
+          minúsculas, e o snake_case automático o manteria colado; a Silver separa as
+          palavras, única exceção ao snake_case automático. Observado nos dados locais
+          (Silver): nula em todas as linhas, e por isso com o tipo INTEGER que a Bronze
+          lhe dá.
+        meta: {classificacao: publico}
+      - name: unidade_medida
+        description: Unidade de medida do item, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: orcamento_sigiloso
+        description: Indicador de orçamento sigiloso do item, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: item_categoria_id_pncp
+        description: >-
+          Código da categoria do item no PNCP, como informado pela fonte, com o nome em
+          item_categoria_nome.
+        meta: {classificacao: publico}
+      - name: item_categoria_nome
+        description: Nome da categoria do item no PNCP, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: criterio_julgamento_id_pncp
+        description: >-
+          Código do critério de julgamento no PNCP, como informado pela fonte, com o nome
+          em criterio_julgamento_nome.
+        meta: {classificacao: publico}
+      - name: criterio_julgamento_nome
+        description: Nome do critério de julgamento, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: situacao_compra_item
+        description: >-
+          Código da situação do item, como informado pela fonte, com o nome em
+          situacao_compra_item_nome. Observado nos dados locais (Silver): de 1 a 5.
+        meta: {classificacao: publico}
+      - name: situacao_compra_item_nome
+        description: >-
+          Nome da situação do item, como informado pela fonte. Observado nos dados
+          locais (Silver): Em andamento, Homologado, Anulado/Revogado/Cancelado, Deserto
+          e Fracassado.
+        meta: {classificacao: publico}
+      - name: tipo_beneficio
+        description: >-
+          Código do tipo de benefício do item, como informado pela fonte, com o nome em
+          tipo_beneficio_nome.
+        meta: {classificacao: publico}
+      - name: tipo_beneficio_nome
+        description: Nome do tipo de benefício do item, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: incentivo_produtivo_basico
+        description: Indicador de incentivo produtivo básico, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: quantidade
+        description: Quantidade do item, como informada pela fonte.
+        meta: {classificacao: publico}
+      - name: valor_unitario_estimado
+        description: >-
+          Valor unitário estimado do item, como informado pela fonte; moeda não
+          documentada.
+        meta: {classificacao: publico}
+      - name: valor_total
+        description: Valor total do item, como informado pela fonte; moeda não documentada.
+        meta: {classificacao: publico}
+      - name: tem_resultado
+        description: >-
+          Indicador de resultado do item, como informado pela fonte. Vale o da versão
+          mais recente do item, e pode ficar defasado: a DAG de ingestão consulta os
+          itens pela data de inclusão no PNCP, não pela do resultado. Observado nos
+          dados locais (Silver): verdadeiro ou nulo, nunca falso.
+        meta: {classificacao: publico}
+      - name: cod_fornecedor
+        description: >-
+          Identificador do fornecedor do resultado do item, como informado pela fonte:
+          CNPJ, CPF ou outro formato; a Silver não filtra nem mascara. Vale o da versão
+          mais recente do item, e pode ficar defasado: a DAG de ingestão consulta os
+          itens pela data de inclusão no PNCP, não pela do resultado. Observado nos dados
+          locais (Silver): em 4 itens a versão mais recente veio com dois fornecedores, e
+          a Silver guarda um só, o da linha de maior dt_ingest; a
+          resultado_itens_contratacoes traz os dois (Bronze acumulada). Observado nos
+          dados locais (Bronze acumulada, valores distintos): 674 com 11 dígitos, todos
+          com dígito verificador de CPF válido, 6.353 com 14 dígitos e 85 em outros
+          formatos.
+        meta: {classificacao: pessoal}
+      - name: nome_fornecedor
+        description: >-
+          Nome ou razão social do fornecedor do resultado do item, como informado pela
+          fonte; a Silver não filtra nem mascara. Vale o da versão mais recente do item,
+          e pode ficar defasado: a DAG de ingestão consulta os itens pela data de
+          inclusão no PNCP, não pela do resultado. Observado nos dados locais (Silver):
+          em 4 itens a versão mais recente veio com dois fornecedores, e a Silver guarda
+          um só, o da linha de maior dt_ingest; a resultado_itens_contratacoes traz os
+          dois (Bronze acumulada). Observado nos dados locais (Bronze acumulada, valores
+          distintos): sequência de 11 dígitos com dígito verificador de CPF válido em 77
+          valores.
+        meta: {classificacao: pessoal}
+      - name: quantidade_resultado
+        description: >-
+          Quantidade do resultado do item, como informada pela fonte. Vale a da versão
+          mais recente do item, e pode ficar defasada: a DAG de ingestão consulta os
+          itens pela data de inclusão no PNCP, não pela do resultado. Com dois
+          fornecedores no item, vem a da linha mantida (ver cod_fornecedor).
+        meta: {classificacao: publico}
+      - name: valor_unitario_resultado
+        description: >-
+          Valor unitário do resultado do item, como informado pela fonte; moeda não
+          documentada. Vale o da versão mais recente do item, e pode ficar defasado: a
+          DAG de ingestão consulta os itens pela data de inclusão no PNCP, não pela do
+          resultado. Com dois fornecedores no item, vem o da linha mantida (ver
+          cod_fornecedor).
+        meta: {classificacao: publico}
+      - name: valor_total_resultado
+        description: >-
+          Valor total do resultado do item, como informado pela fonte; moeda não
+          documentada. Vale o da versão mais recente do item, e pode ficar defasado: a
+          DAG de ingestão consulta os itens pela data de inclusão no PNCP, não pela do
+          resultado. Com dois fornecedores no item, vem o da linha mantida (ver
+          cod_fornecedor).
+        meta: {classificacao: publico}
+      - name: data_inclusao_pncp
+        description: >-
+          Data e hora de inclusão do item no PNCP, preservada como texto, como recebida.
+          É o campo da janela de consulta da DAG de ingestão. Observado nos dados locais
+          (Silver): de 2026-11-02 a 2026-11-20.
+        meta: {classificacao: publico}
+      - name: data_atualizacao_pncp
+        description: >-
+          Data e hora de atualização do item no PNCP, preservada como texto, como
+          recebida; ordena as versões do item nesta Silver. Observado nos dados locais
+          (Bronze acumulada): nunca nula e sempre no formato AAAA-MM-DDTHH:MM:SS, que
+          ordena como data.
+        meta: {classificacao: publico}
+      - name: data_resultado
+        description: >-
+          Data e hora do resultado do item, preservada como texto, como recebida. Vale a
+          da versão mais recente do item, e pode ficar defasada: a DAG de ingestão
+          consulta os itens pela data de inclusão no PNCP, não pela do resultado. Com
+          dois fornecedores no item, vem a da linha mantida (ver cod_fornecedor).
+          Observado nos dados locais (Silver): formato AAAA-MM-DD HH:MM:SS com 7 casas
+          de fração, diferente das datas do PNCP, em todas as linhas não nulas.
+        meta: {classificacao: publico}
+      - name: margem_preferencia_normal
+        description: Indicador de margem de preferência normal, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: percentual_margem_preferencia_normal
+        description: Percentual da margem de preferência normal, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: margem_preferencia_adicional
+        description: Indicador de margem de preferência adicional, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: percentual_margem_preferencia_adicional
+        description: Percentual da margem de preferência adicional, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: codigo_ncm
+        description: Código NCM do item, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: descricao_ncm
+        description: >-
+          Descrição do código NCM do item, como informada pela fonte. Observado nos dados
+          locais (Silver): nula em todas as linhas, e por isso com o tipo INTEGER que a
+          Bronze lhe dá.
+        meta: {classificacao: publico}
+      - name: numero_controle_pncp_compra
+        description: >-
+          Número de controle no PNCP da contratação à qual o item pertence; com
+          numero_item_pncp, chave desta Silver, não nula e única em par. O relationships
+          com slv_contratacoes é warn porque a falta de par é estrutural: a DAG de
+          contratações só traz as modalidades 3, 5, 6 e 7 e consulta por data de
+          publicação, enquanto a de itens não filtra modalidade e consulta por data de
+          inclusão do item.
+          Observado nos dados locais (Silver): formato
+          <orgao_entidade_cnpj>-1-<sequencial com 6 dígitos>/<ano> em todas as linhas;
+          1.069 de 172.569 linhas (0,62%), de 166 contratações, sem par em
+          slv_contratacoes, 158 delas com modalidade 00 em id_compra (7º e 8º
+          caracteres).
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_contratacoes')
+                field: numero_controle_pncp
+              config:
+                severity: warn
+      - name: codigo_pdm
+        description: >-
+          Código do PDM do item, como informado pela fonte. Observado nos dados locais
+          (Silver): só dígitos em todas as linhas não nulas.
+        meta: {classificacao: publico}
+      - name: nome_pdm
+        description: Nome do PDM do item, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: >-
+          Marca de ingestão da versão mantida, preservada da Bronze sem conversão de
+          tipo. Uma por página gravada pela DAG de ingestão; só desempata versões com a
+          mesma data_atualizacao_pncp.
+        meta: {classificacao: publico}

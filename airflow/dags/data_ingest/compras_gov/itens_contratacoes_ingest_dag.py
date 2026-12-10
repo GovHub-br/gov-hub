@@ -7,7 +7,7 @@ from airflow.sdk import dag, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import write_raw
+from landing_zone import asset_raw, write_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -105,7 +105,7 @@ def itens_contratacoes_dag() -> None:
                 break
         return {"ingeridos": ingeridos, "api_total": api_total}
 
-    @task
+    @task(outlets=[asset_raw(SISTEMA, ENTIDADE)])
     def validate(results: Any) -> None:
         total_ingerido = sum(r["ingeridos"] for r in results)
         api_total = results[0]["api_total"] if results else 0

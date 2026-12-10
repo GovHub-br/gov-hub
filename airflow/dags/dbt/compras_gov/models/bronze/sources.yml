@@ -75,15 +75,6 @@ sources:
           classificacao: publico
           dag_ingestao: contratos_item_ingest_dag
 
-      - name: itens_contratacoes
-        identifier: raw_itens_contratacoes
-        description: >
-            Itens das contratações publicadas sob a Lei 14.133. Granularidade: uma linha
-            por item de compra.
-        meta:
-          classificacao: publico
-          dag_ingestao: itens_contratacoes_ingest_dag
-
       - name: pesquisa_preco_material
         identifier: raw_pesquisa_preco_material
         description: >
@@ -259,6 +250,15 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_servico_item_ingest_dag
+
+      - name: itens_contratacoes
+        identifier: itens_contratacoes
+        description: >
+            Itens das contratações publicadas sob a Lei 14.133. Granularidade: uma linha
+            por item da contratação no PNCP.
+        meta:
+          classificacao: pessoal
+          dag_ingestao: itens_contratacoes_ingest_dag
 
       - name: natureza_despesa_material
         identifier: natureza_despesa_material

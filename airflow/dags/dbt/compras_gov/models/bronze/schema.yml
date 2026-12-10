@@ -931,3 +931,54 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+
+  - name: itens_contratacoes
+    description: >-
+      Camada Bronze dos itens das contratações publicadas no PNCP sob a Lei 14.133,
+      lidos pelo Compras.gov.br. Preserva os registros retornados pela API, uma linha
+      por versão do item a cada ingestão, sem aplicação de regras de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: pessoal
+    columns:
+      - name: numeroControlePNCPCompra
+        description: Número de controle no PNCP da contratação à qual o item pertence.
+        meta:
+          classificacao: publico
+
+      - name: numeroItemPncp
+        description: Número do item na contratação do PNCP.
+        meta:
+          classificacao: publico
+
+      - name: idCompraItem
+        description: Identificador do item da compra no Compras.gov.br.
+        meta:
+          classificacao: publico
+
+      - name: dataAtualizacaoPncp
+        description: Data e hora de atualização do item no PNCP, em texto.
+        meta:
+          classificacao: publico
+
+      - name: descricaoResumida
+        description: Descrição resumida do item, em texto livre.
+        meta:
+          classificacao: pessoal
+
+      - name: codFornecedor
+        description: Identificador do fornecedor do resultado do item (CNPJ, CPF ou outro).
+        meta:
+          classificacao: pessoal
+
+      - name: nomeFornecedor
+        description: Nome ou razão social do fornecedor do resultado do item.
+        meta:
+          classificacao: pessoal
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

@@ -686,8 +686,9 @@ models:
   - name: slv_subclasse_servico
     description: >-
       Subclasses da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
-      acumula uma linha por subclasse a cada ingestão; esta Silver mantém a mais
-      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      acumula uma linha por subclasse a cada ingestão; esta Silver mantém a versão
+      mais recente de cada código pela dataHoraAtualizacao da origem, com o
+      dt_ingest apenas desempatando, e descarta registros sem código.
       A ingestão consulta só subclasses ativas (statusSubclasse=true): uma subclasse
       inativada deixa de chegar, e aqui fica a última versão recebida.
       Granularidade: uma linha por subclasse.

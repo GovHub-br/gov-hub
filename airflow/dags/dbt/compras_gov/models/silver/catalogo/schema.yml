@@ -734,8 +734,9 @@ models:
   - name: slv_item_servico
     description: >-
       Itens (serviços) do catálogo de serviços do Compras.gov.br. A Bronze
-      acumula uma linha por serviço a cada ingestão; esta Silver mantém a mais
-      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      acumula uma linha por serviço a cada ingestão; esta Silver mantém a versão
+      mais recente de cada código pela dataHoraAtualizacao da origem, com o
+      dt_ingest apenas desempatando, e descarta registros sem código.
       A ingestão consulta os serviços sem filtro de situação. A hierarquia tem
       profundidade variável: nem todo serviço chega à classe ou à subclasse.
       Granularidade: uma linha por serviço.

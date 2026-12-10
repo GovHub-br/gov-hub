@@ -586,8 +586,9 @@ models:
   - name: slv_grupo_servico
     description: >-
       Grupos da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
-      acumula uma linha por grupo a cada ingestão; esta Silver mantém a mais
-      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      acumula uma linha por grupo a cada ingestão; esta Silver mantém a versão
+      mais recente de cada código pela dataHoraAtualizacao da origem, com o
+      dt_ingest apenas desempatando, e descarta registros sem código.
       A ingestão consulta só grupos ativos (statusGrupo=true): um grupo
       inativado deixa de chegar, e aqui fica a última versão recebida.
       Granularidade: uma linha por grupo.

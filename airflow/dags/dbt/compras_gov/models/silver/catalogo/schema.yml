@@ -639,8 +639,9 @@ models:
   - name: slv_classe_servico
     description: >-
       Classes da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
-      acumula uma linha por classe a cada ingestão; esta Silver mantém a mais
-      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      acumula uma linha por classe a cada ingestão; esta Silver mantém a versão
+      mais recente de cada código pela dataHoraAtualizacao da origem, com o
+      dt_ingest apenas desempatando, e descarta registros sem código.
       A ingestão consulta as classes sem filtro de situação.
       Granularidade: uma linha por classe.
     meta:

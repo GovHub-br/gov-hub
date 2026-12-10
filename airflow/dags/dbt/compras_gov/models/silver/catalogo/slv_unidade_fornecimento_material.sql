@@ -1,8 +1,9 @@
 -- A chave é a posição (codigoPdm, numeroSequencialUnidadeFornecimento), mas a
--- API devolve na mesma resposta versões antigas da posição, que diferem só na
--- dataHoraAtualizacao: no mesmo lote, todas têm o mesmo dt_ingest. Por isso a
--- versão vigente sai da dataHoraAtualizacao, e o dt_ingest só desempata entre
--- lotes. O cast vale só para ordenar: a coluna fica com o tipo da Bronze.
+-- API devolve na mesma resposta versões antigas da posição, que podem mudar de
+-- sigla, nome, medida e capacidade. No mesmo lote, todas têm o mesmo dt_ingest.
+-- Por isso a versão vigente sai da dataHoraAtualizacao, e o dt_ingest só
+-- desempata entre lotes. O cast vale só para ordenar: a coluna fica com o tipo
+-- da Bronze.
 with
     versionado as (
         select

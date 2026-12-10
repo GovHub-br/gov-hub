@@ -30,6 +30,12 @@ x-airflow-environment: &airflow-common-env
   AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
   AIRFLOW__CORE__TEST_CONNECTION: Enabled
   AIRFLOW__CORE__MIGHT_CONTAIN_DAG_CALLABLE: "dag_discovery.might_contain_selected_dag"
+  # O Cosmos roda `dbt deps` e `dbt ls` no import da DAG de transformação (ADR-0018),
+  # e só iniciar o dbt leva ~20 s. Com o padrão de 30 s o import estoura, o cache do
+  # Cosmos nunca é gravado e a DAG some da UI. O timeout do processor precisa ser
+  # maior que o do import, senão ele mata o processo antes.
+  AIRFLOW__CORE__DAGBAG_IMPORT_TIMEOUT: '300'
+  AIRFLOW__DAG_PROCESSOR__DAG_FILE_PROCESSOR_TIMEOUT: '330'
   AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-airflow}:${POSTGRES_PASSWORD:-airflow}@postgres/airflow
   AIRFLOW__EMAIL__DEFAULT_EMAIL_ON_RETRY: 'false'
   AIRFLOW__EMAIL__DEFAULT_EMAIL_ON_FAILURE: 'false'

@@ -107,12 +107,12 @@ entidades:
   contratacoes:
     descricao: >-
       Contratações publicadas sob a Lei 14.133, via integração com o PNCP.
-    granularidade: uma linha por compra
+    granularidade: uma linha por contratação no PNCP
     dominio: contratacoes
     dag: contratacoes_ingest_dag
-    origem_atual: compras_gov.raw_contratacoes
-    chave_primaria: [idcompra]
-    classificacao: publico
+    origem_atual: 001_bnz_compras_gov.contratacoes
+    chave_primaria: [numeroControlePNCP]
+    classificacao: pessoal
     chaves: []
 
   itens_contratacoes:

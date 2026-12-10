@@ -257,9 +257,10 @@ make modelo ARGS="--camada gold --orgao mgi --produto contratacoes --entidade x 
 O gerador escreve o `.sql` com a deduplicação por `dt_ingest` e, nas entidades
 com `chaves:` no catálogo, as chaves conformadas via
 `gov_bricks.chave_conformada(...)`; também acrescenta o bloco ao `schema.yml`.
-A chave conformada ainda não funciona no fluxo Parquet (DuckDB): ela falha nas
-chaves com `tamanho`, porque o `lpad` recebe o `BIGINT` de
-`greatest(length(...), <tamanho>)` e só aceita `INTEGER`. Depois:
+O macro roda no PostgreSQL e no DuckDB: o tamanho do `lpad` tem `cast(... as
+integer)` porque, no DuckDB, `greatest(length(...), <tamanho>)` devolve `BIGINT`
+e o `lpad` só aceita `INTEGER`. Não tire o cast; `test_macros_dbt.py` executa a
+expressão no DuckDB para pegar isso. Depois:
 
 - Troque todo `PREENCHER:` por descrição real. O CI de publicação lê esses
   metadados.
@@ -307,9 +308,14 @@ dos arquivos de Bronze.
    `dbt_project.yml` do pacote com `+tags: ["duckdb"]`.
    Na Silver tratada (uma linha por chave, a de maior `dt_ingest`), mantenha
    todas as colunas da Bronze, com os mesmos tipos, só renomeadas para
-   snake_case, e descarte a chave nula antes do `partition by`. Declare
-   `not_null` em cada coluna da chave, mais `unique` (uma coluna) ou, no
-   modelo, `gov_bricks.unicidade_composta` (várias), com os argumentos sob
+   snake_case, e descarte a chave nula antes do `partition by`. Se o catálogo
+   declara `chaves:` para a entidade, exponha também cada chave conformada
+   (`gov_bricks.chave_conformada`), deduplique por ela e filtre a chave
+   conformada nula, não a coluna crua: um código sem dígitos vira nulo na
+   normalização. Modelo: `silver/organizacional/slv_orgao.sql`. Declare
+   `not_null` em cada coluna da chave (na chave conformada, quando a coluna
+   tem uma), mais `unique` (uma coluna) ou, no modelo,
+   `gov_bricks.unicidade_composta` (várias), com os argumentos sob
    `arguments:`:
    ```yaml
    data_tests:
@@ -321,9 +327,7 @@ dos arquivos de Bronze.
    snake_case nem filtra chave nula: ajuste à mão. `dt_ingest` não entra na
    chave. Chave do tipo "uma ou outra" (ex.: `fornecedor`, com `cnpj` ou
    `cpf`) ou entidade sem chave que identifique o registro não cabe nesta
-   receita, que pede `not_null` em cada coluna da chave: converse antes. Silver
-   com chave conformada (`chaves:` no catálogo) ainda não é suportada no fluxo
-   Parquet (ver "Novo modelo dbt"): avise antes de começar.
+   receita, que pede `not_null` em cada coluna da chave: converse antes.
 
 ### Novo sistema estruturante
 
@@ -571,7 +575,7 @@ O que está feito e o que não está, para você não redescobrir.
 - 23 DAGs de ingestão do Compras.gov.br gravando na zona raw com fan-out
   particionado.
 - Pacote dbt `compras_gov` (Silver: contratos, contratos_item, fornecedor,
-  orgao, uasg) e projeto `mgi` (Gold: contratos_por_orgao), executados por
+  slv_orgao, slv_uasg) e projeto `mgi` (Gold: contratos_por_orgao), executados por
   Cosmos.
 - Catálogo de chaves conformadas com gerador de modelos, mapa de cruzamento
   e validação no CI.
@@ -598,7 +602,14 @@ O que está feito e o que não está, para você não redescobrir.
 - A ARP é o primeiro domínio no modelo Parquet → DuckDB → PostgreSQL (receita
   na seção 5): Bronze `001_bnz_compras_gov.arp` (modelo `arp`) e Silver
   `002_slv_arp.arp` (modelo `slv_arp`), na `duckdb_mgi_transform_dag`. As
-  entidades `arp_item` e `arp_detalhes` ainda não são modeladas. O padrão é o
+  entidades `arp_item` e `arp_detalhes` ainda não são modeladas. O órgão é o
+  segundo, e o primeiro com Silver tratada e chave conformada: Bronze
+  `001_bnz_compras_gov.orgao` (modelo `orgao`) e Silver `002_slv_organizacional.orgao`
+  (modelo `slv_orgao`, uma linha por `co_orgao`). A UASG é a terceira, no mesmo
+  molde: Bronze `001_bnz_compras_gov.uasg` (modelo `uasg`) e Silver
+  `002_slv_organizacional.uasg` (modelo `slv_uasg`, uma linha por `co_uasg`, com
+  `co_orgao` para ligar ao órgão); a pasta `silver/organizacional/` inteira tem a
+  tag `duckdb`. O padrão é o
   ADR-0022, que registra como pendente a conversão de
   `gov_bricks.bronze_parquet()` para `adapter.dispatch()` (exceção ao ADR-0011).
 - `catalogo/publicacao/mgi.yml`: o consumidor `mgi` tem `abrangencia: total`
@@ -609,13 +620,23 @@ O que está feito e o que não está, para você não redescobrir.
   que a publicação valida; não há validação genérica de `schema.yml` no CI.
 - CODEOWNERS tem as linhas de órgão (ipea, mir, mcid, minc) comentadas até os
   projetos migrarem.
-- Cinco Silvers do `compras_gov` ainda sem a sigla do
-  ADR-0023: `contratos`, `contratos_item`, `fornecedor`, `orgao` e `uasg`.
+- Três Silvers do `compras_gov` ainda sem a sigla do
+  ADR-0023: `contratos`, `contratos_item` e `fornecedor`.
   Estão em `LEGADO_SEM_PREFIXO`
   (`tests/unit/test_nomenclatura_modelos_dbt.py`), lista que só pode
   diminuir. Dívida: essas Silvers leem a raw direto por `source()`, sem
   Bronze materializada. Enquanto não migrarem, uma Bronze nova com um desses
   nomes no `compras_gov` colide com a Silver legada.
+- A Gold `contratos_por_orgao` está desvinculada da UASG: o `co_orgao` dela
+  vinha do join com a Silver da UASG, que migrou para o ramo DuckDB, e nada
+  ordena a `mgi_transform_dag` (PostgreSQL, 06:00) depois da
+  `duckdb_mgi_transform_dag` (agendada por asset). Até contratações migrar, a
+  coluna sai nula (`cast(null as varchar)`, sem `not_null`), e o recorte por
+  `co_orgao` do Superset e do relatório mensal não devolve linhas. Para religar,
+  é preciso primeiro decidir como a DAG do PostgreSQL espera o nó `duckdb`.
+  **Não é prioridade:** a lógica dessa Gold está em boa parte incorreta e ela
+  não precisa funcionar por ora. Quando uma mudança na Silver conflitar com
+  ela, a Silver prevalece; não adapte a Silver para manter a Gold de pé.
 - Renomear o schema raw para o padrão `001_bnz_<sistema>` do ADR-0010 quando
   os consumidores de BI puderem ser coordenados (hoje é `compras_gov`).
 

@@ -205,6 +205,7 @@ models:
         meta:
           classificacao: publico
         data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('slv_pdm_material')

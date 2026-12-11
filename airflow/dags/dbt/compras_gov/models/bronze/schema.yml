@@ -544,9 +544,12 @@ models:
         meta:
           classificacao: publico
       - name: statusNaturezaDespesa
-        description: 
-            A coluna statusNaturezaDespesa vem nula em todos os registros. Retorna 
-            HTTP 400 para qualquer outro valor.
+        description: >-
+          Status da associação na origem. A API não aceita filtro por este
+          campo — o backend devolve HTTP 400 para qualquer valor, por isso a
+          ingestão não o envia — e preenche a coluna em parte dos registros
+          apenas, deixando o restante nulo. Observado nos dados locais: 9 de
+          22 registros preenchidos em cada carga, com "1" ou "0"
         meta:
           classificacao: publico
       - name: dt_ingest

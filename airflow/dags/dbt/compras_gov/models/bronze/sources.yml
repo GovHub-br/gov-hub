@@ -56,24 +56,6 @@ sources:
           classificacao: publico
           dag_ingestao: arp_detalhes_ingest_dag
 
-      - name: caracteristicas_material
-        identifier: raw_caracteristicas_material
-        description: >
-            Características dos itens e seus valores. Granularidade: uma linha por item,
-            característica e valor de característica.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_material_caracteristicas_ingest_dag
-
-      - name: classe_material
-        identifier: raw_classe_material
-        description: >
-            Classes da hierarquia do catálogo de materiais. Granularidade: uma linha por
-            classe.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_material_grupo_classe_ingest_dag
-
       - name: classe_servico
         identifier: raw_classe_servico
         description: >
@@ -142,15 +124,6 @@ sources:
           classificacao: publico
           dag_ingestao: catalogo_servico_hierarquia_ingest_dag
 
-      - name: item_material
-        identifier: raw_item_material
-        description: >
-            Itens da hierarquia do catálogo de materiais. Granularidade: uma linha por
-            item.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_material_item_ingest_dag
-
       - name: item_servico
         identifier: raw_item_servico
         description: >
@@ -170,18 +143,6 @@ sources:
           classificacao: publico
           dag_ingestao: itens_contratacoes_ingest_dag
 
-      - name: natureza_despesa_material
-        identifier: raw_natureza_despesa_material
-        description: >
-            Associação entre os PDMs (padrões descritivos de material) do catálogo e as
-            naturezas de despesa sob as quais o material é empenhado. Não é um cadastro
-            de naturezas de despesa: a mesma natureza aparece em vários PDMs, e a origem
-            repete pares sem deduplicar. Granularidade: uma linha por associação entre
-            PDM e natureza de despesa.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_material_natureza_despesa_ingest_dag
-
       - name: natureza_despesa_servico
         identifier: raw_natureza_despesa_servico
         description: >
@@ -193,15 +154,6 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_servico_natureza_despesa_ingest_dag
-
-      - name: pdm_material
-        identifier: raw_pdm_material
-        description: >
-            Padrões descritivos de material (PDM) da hierarquia do catálogo de
-            materiais. Granularidade: uma linha por PDM.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_material_pdm_ingest_dag
 
       - name: pesquisa_preco_material
         identifier: raw_pesquisa_preco_material
@@ -289,15 +241,6 @@ sources:
           classificacao: publico
           dag_ingestao: catalogo_servico_und_medida_ingest_dag
 
-      - name: unidade_fornecimento_material
-        identifier: raw_unidade_fornecimento_material
-        description: >
-            Unidades de fornecimento associadas aos PDMs. Granularidade: uma linha por
-            PDM e unidade de fornecimento.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_material_unidade_fornecimento_ingest_dag
-
   - name: compras_gov_bronze
     schema: 001_bnz_compras_gov
     database: "{{ 'data_warehouse' if target.type == 'duckdb' else env_var('DBT_DATABASE', 'data_warehouse') }}"
@@ -320,6 +263,24 @@ sources:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
 
+      - name: caracteristicas_material
+        identifier: caracteristicas_material
+        description: >
+            Características dos itens e seus valores. Granularidade: uma linha por item,
+            característica e valor de característica.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_material_caracteristicas_ingest_dag
+
+      - name: classe_material
+        identifier: classe_material
+        description: >
+            Classes da hierarquia do catálogo de materiais. Granularidade: uma linha por
+            classe.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_material_grupo_classe_ingest_dag
+
       - name: grupo_material
         identifier: grupo_material
         description: >
@@ -328,6 +289,27 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_material_grupo_classe_ingest_dag
+
+      - name: item_material
+        identifier: item_material
+        description: >
+            Itens da hierarquia do catálogo de materiais. Granularidade: uma linha por
+            item.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_material_item_ingest_dag
+
+      - name: natureza_despesa_material
+        identifier: natureza_despesa_material
+        description: >
+            Associação entre os PDMs (padrões descritivos de material) do catálogo e as
+            naturezas de despesa sob as quais o material é empenhado. Não é um cadastro
+            de naturezas de despesa: a mesma natureza aparece em vários PDMs, e a origem
+            repete pares sem deduplicar. Granularidade: uma linha por associação entre
+            PDM e natureza de despesa.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_material_natureza_despesa_ingest_dag
 
       - name: orgao
         identifier: orgao
@@ -340,6 +322,15 @@ sources:
           classificacao: publico
           dag_ingestao: orgao_ingest_dag
 
+      - name: pdm_material
+        identifier: pdm_material
+        description: >
+            Padrões descritivos de material (PDM) da hierarquia do catálogo de
+            materiais. Granularidade: uma linha por PDM.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_material_pdm_ingest_dag
+
       - name: uasg
         identifier: uasg
         description: >
@@ -348,3 +339,12 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: uasg_ingest_dag
+
+      - name: unidade_fornecimento_material
+        identifier: unidade_fornecimento_material
+        description: >
+            Unidades de fornecimento associadas aos PDMs. Granularidade: uma linha por
+            PDM e unidade de fornecimento.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_material_unidade_fornecimento_ingest_dag

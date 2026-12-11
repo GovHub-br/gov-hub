@@ -522,3 +522,39 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+  - name: natureza_despesa_material
+    description: >-
+      Camada Bronze das Naturezas de Despesa do Compras.gov.br.
+      Preserva os registros retornados pela API sem aplicação de regras
+      de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: codigoPdm
+        description: Código do PDM ao qual a natureza de despesa pertence.
+        meta:
+          classificacao: publico
+      - name: codigoNaturezaDespesa
+        description: Código da natureza de despesa.
+        meta:
+          classificacao: publico
+      - name: nomeNaturezaDespesa
+        description: Nome da natureza de despesa.
+        meta:
+          classificacao: publico
+      - name: statusNaturezaDespesa
+        description: >-
+          Status da associação na origem. A API não aceita filtro por este
+          campo — o backend devolve HTTP 400 para qualquer valor, por isso a
+          ingestão não o envia — e preenche a coluna em parte dos registros
+          apenas, deixando o restante nulo. Observado nos dados locais: 9 de
+          22 registros preenchidos em cada carga, com "1" ou "0"
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

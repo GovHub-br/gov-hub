@@ -143,14 +143,115 @@ models:
         meta:
           classificacao: publico
       - name: status_pdm
-        description: Status do PDM. INdica se o PDM está ativo ou inativo no catálogo de materiais.
+        description: >-
+          Indica se o PDM está ativo na origem. A Silver expõe ativos e
+          inativos: a DAG de inativos ingere na mesma entidade, e filtrar
+          aqui faria um PDM desativado desaparecer da tabela em vez de
+          aparecer como inativo.
         meta:
           classificacao: publico
       - name: data_hora_atualizacao
         description: Data e hora da última atualização do PDM.
         meta:
           classificacao: publico
-
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico
+  - name: slv_item_material
+    description: >-
+      Itens do catálogo de materiais do Compras.gov.br. A Bronze acumula uma
+      linha por ingestão; esta Silver mantém a mais recente de cada item
+      (dt_ingest), com as colunas da Bronze em snake_case e os mesmos tipos.
+      Granularidade: um registro por item.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: codigo_item
+        description: Código do item. Chave da deduplicação.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - unique
+      - name: codigo_grupo
+        description: Código do grupo de material ao qual o item pertence.
+        meta:
+          classificacao: publico
+      - name: nome_grupo
+        description: >-
+          Nome do grupo de material como a origem o entrega junto do item.
+          É cópia do nome em slv_grupo_material e pode divergir dele quando as
+          ingestões das duas entidades acontecem em momentos diferentes.
+        meta:
+          classificacao: publico
+      - name: codigo_classe
+        description: Código da classe de material à qual o item pertence.
+        meta:
+          classificacao: publico
+      - name: nome_classe
+        description: >-
+          Nome da classe de material como a origem o entrega junto do item.
+          É cópia do nome em slv_classe_material e pode divergir dele.
+        meta:
+          classificacao: publico
+      - name: codigo_pdm
+        description: >-
+          Código do PDM ao qual o item pertence. Preserva a hierarquia
+          PDM → item do catálogo.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_pdm_material')
+                field: codigo_pdm
+      - name: nome_pdm
+        description: >-
+          Nome do PDM como a origem o entrega junto do item. É cópia do nome em
+          slv_pdm_material e pode divergir dele.
+        meta:
+          classificacao: publico
+      - name: descricao_item
+        description: Descrição do item na ingestão mais recente.
+        meta:
+          classificacao: publico
+      - name: status_item
+        description: >-
+          Indica se o item está ativo na origem. A Silver expõe ativos e
+          inativos: a DAG de inativos ingere na mesma entidade, e filtrar aqui
+          faria um item desativado desaparecer da tabela em vez de aparecer
+          como inativo.
+        meta:
+          classificacao: publico
+      - name: item_sustentavel
+        description: Indica se o item é classificado como sustentável.
+        meta:
+          classificacao: publico
+      - name: codigo_ncm
+        description: Código NCM do item, mantido com o tipo e o nome da origem.
+        meta:
+          classificacao: publico
+      - name: descricao_ncm
+        description: >-
+          Descrição do NCM do item. A origem entrega como inteiro, apesar do
+          nome; o tipo da Bronze é mantido.
+        meta:
+          classificacao: publico
+      - name: aplica_margem_preferencia
+        description: >-
+          Indica se o item aplica margem de preferência. A origem entrega como
+          inteiro; o tipo da Bronze é mantido.
+        meta:
+          classificacao: publico
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização do item.
+        meta:
+          classificacao: publico
       - name: dt_ingest
         description: Data e hora da ingestão do registro.
         meta:

@@ -834,3 +834,55 @@ models:
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
         meta: {classificacao: publico}
+
+  - name: slv_und_medida_servico
+    description: >-
+      Unidades de medida associadas aos serviços do catálogo do Compras.gov.br.
+      A Bronze acumula uma linha por par serviço e unidade de medida a cada
+      ingestão; esta Silver mantém a mais recente de cada par (maior dt_ingest)
+      e descarta registros com codigoServico ou siglaUnidadeMedida nulos.
+      A ingestão consulta só unidades de medida ativas (statusUnidadeMedida=true):
+      um par inativado deixa de chegar, e aqui fica a última versão recebida.
+      Granularidade: uma linha por serviço e unidade de medida.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [codigo_servico, sigla_unidade_medida]
+    columns:
+      - name: codigo_servico
+        description: >-
+          Código do serviço; junto com sigla_unidade_medida, identifica o registro na
+          fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_item_servico')
+                field: codigo_servico
+              config:
+                severity: warn
+      - name: sigla_unidade_medida
+        description: >-
+          Sigla da unidade de medida; junto com codigo_servico, identifica o registro na
+          fonte.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: nome_unidade_medida
+        description: Nome da unidade de medida, como informado pela fonte.
+        meta: {classificacao: publico}
+      - name: status_unidade_medida
+        description: >-
+          Situação da unidade de medida do serviço na última ingestão em que o par
+          apareceu (verdadeiro quando ativa). A ingestão só traz unidades de medida
+          ativas, então um par inativado na origem mantém o último valor.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        meta: {classificacao: publico}

@@ -177,15 +177,6 @@ sources:
           classificacao: publico
           dag_ingestao: resultado_itens_contratacoes_ingest_dag
 
-      - name: und_medida_servico
-        identifier: raw_und_medida_servico
-        description: >
-            Unidades de medida associadas aos serviços. Granularidade: uma linha por
-            serviço e unidade de medida.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_servico_und_medida_ingest_dag
-
   - name: compras_gov_bronze
     schema: 001_bnz_compras_gov
     database: "{{ 'data_warehouse' if target.type == 'duckdb' else env_var('DBT_DATABASE', 'data_warehouse') }}"
@@ -339,6 +330,15 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: uasg_ingest_dag
+
+      - name: und_medida_servico
+        identifier: und_medida_servico
+        description: >
+            Unidades de medida associadas aos serviços. Granularidade: uma linha por
+            serviço e unidade de medida.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_servico_und_medida_ingest_dag
 
       - name: unidade_fornecimento_material
         identifier: unidade_fornecimento_material

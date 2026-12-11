@@ -434,16 +434,91 @@ models:
         meta:
           classificacao: publico
       - name: statusPdm
-        description: Status do PDM de material.   
+        description: Status do PDM de material.
         meta:
-            classificacao: publico
+          classificacao: publico
       - name: dataHoraAtualizacao
         description: Data e hora da última atualização do PDM de material.
         meta:
           classificacao: publico
       - name: dt_ingest
-        description: Data e hora da ingestão do registro. 
+        description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
-
-      
+  - name: item_material
+    description: >-
+      Camada Bronze dos itens do catálogo de materiais do Compras.gov.br.
+      Preserva os registros retornados pela API sem aplicação de regras
+      de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: codigoItem
+        description: Código do item de material.
+        meta:
+          classificacao: publico
+      - name: codigoGrupo
+        description: Código do grupo de material ao qual o item pertence.
+        meta:
+          classificacao: publico
+      - name: nomeGrupo
+        description: Nome do grupo de material ao qual o item pertence.
+        meta:
+          classificacao: publico
+      - name: codigoClasse
+        description: Código da classe de material à qual o item pertence.
+        meta:
+          classificacao: publico
+      - name: nomeClasse
+        description: Nome da classe de material à qual o item pertence.
+        meta:
+          classificacao: publico
+      - name: codigoPdm
+        description: Código do PDM ao qual o item pertence.
+        meta:
+          classificacao: publico
+      - name: nomePdm
+        description: Nome do PDM ao qual o item pertence.
+        meta:
+          classificacao: publico
+      - name: descricaoItem
+        description: Descrição do item de material.
+        meta:
+          classificacao: publico
+      - name: statusItem
+        description: Status do item de material.
+        meta:
+          classificacao: publico
+      - name: itemSustentavel
+        description: Indica se o item é classificado como sustentável.
+        meta:
+          classificacao: publico
+      - name: codigo_ncm
+        description: >-
+          Código NCM do item. A origem entrega esta coluna já em snake_case,
+          diferente das demais.
+        meta:
+          classificacao: publico
+      - name: descricao_ncm
+        description: >-
+          Descrição do NCM do item. A origem entrega esta coluna como inteiro,
+          apesar do nome.
+        meta:
+          classificacao: publico
+      - name: aplica_margem_preferencia
+        description: >-
+          Indica se o item aplica margem de preferência. A origem entrega esta
+          coluna como inteiro.
+        meta:
+          classificacao: publico
+      - name: dataHoraAtualizacao
+        description: Data e hora da última atualização do item de material.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

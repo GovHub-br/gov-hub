@@ -6,7 +6,7 @@ from airflow.sdk import dag, task
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
-from landing_zone import write_raw
+from landing_zone import asset_raw, write_raw
 
 SISTEMA = "compras_gov"
 PAGE_SIZE = 500
@@ -91,9 +91,13 @@ def catalogo_material_caracteristicas_dag() -> None:
         else:
             logging.info("[%s] Validação OK: ingeridos=%s", ENDPOINT, total_ingerido)
 
+    @task(outlets=[asset_raw(SISTEMA, ENTIDADE)])
+    def end() -> None:
+        pass
+
     starts = get_page_starts()
     results = fetch_block.expand(pagina_inicio=starts)
-    validate(results)
+    validate(results) >> end()
 
 
 catalogo_material_caracteristicas_dag()

@@ -316,7 +316,13 @@ entidades:
     origem_atual: 001_bnz_compras_gov.natureza_despesa_servico
     chave_primaria: [codigoServico, codigoNaturezaDespesa]
     classificacao: publico
-    chaves: []
+    chaves:
+      - chave: co_natureza_despesa
+        coluna: codigoNaturezaDespesa
+        verificado: true
+        observacao: >-
+          A origem entrega a natureza detalhada de 8 dígitos, não a forma curta
+          de 6 usada em parte dos relatórios do SIAFI.
 
   und_medida_servico:
     descricao: Unidades de medida associadas aos serviços.

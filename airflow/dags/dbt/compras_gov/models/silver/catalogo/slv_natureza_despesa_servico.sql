@@ -8,6 +8,7 @@
 -- Bronze, só renomeados para snake_case. Sem desempate no row_number: a origem pode repetir
 -- pares (não observado nos dados locais), e a Silver os deduplica pelo par; nos dados
 -- observados, cada par aparece uma vez por ingestão e não muda de conteúdo entre ingestões.
+-- co_natureza_despesa é a chave conformada (ADR-0017), ao lado da coluna crua.
 with
     versionado as (
         select
@@ -23,6 +24,12 @@ with
         where "codigoServico" is not null and "codigoNaturezaDespesa" is not null
     )
 
-select codigo_servico, codigo_natureza_despesa, nome_natureza_despesa, status_natureza_despesa, dt_ingest
+select
+    codigo_servico,
+    codigo_natureza_despesa,
+    {{ gov_bricks.chave_conformada("co_natureza_despesa", "codigo_natureza_despesa") }} as co_natureza_despesa,
+    nome_natureza_despesa,
+    status_natureza_despesa,
+    dt_ingest
 from versionado
 where nu_versao = 1

@@ -926,6 +926,12 @@ models:
         meta: {classificacao: publico}
         data_tests:
           - not_null
+      - name: co_natureza_despesa
+        description: >-
+          Chave conformada da natureza de despesa (ADR-0017): o código normalizado
+          para oito dígitos, forma detalhada usada no SIAFI. É a coluna para cruzar
+          com outros sistemas; a crua preserva o que a origem entregou.
+        meta: {classificacao: publico}
       - name: nome_natureza_despesa
         description: Nome da natureza de despesa, como informado pela fonte.
         meta: {classificacao: publico}

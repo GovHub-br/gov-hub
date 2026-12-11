@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: slv_grupo_material
+    description: >-
+      Grupos do catálogo de materiais do Compras.gov.br. A Bronze acumula uma
+      linha por ingestão; esta Silver mantém a mais recente de cada grupo
+      (dt_ingest), com as colunas da Bronze em snake_case e os mesmos tipos.
+      Granularidade: um registro por grupo.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: codigo_grupo
+        description: Código do grupo de material. Chave da deduplicação.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - unique
+      - name: nome_grupo
+        description: Nome do grupo de material na ingestão mais recente.
+        meta:
+          classificacao: publico
+      - name: status_grupo
+        description: Status do grupo de material.
+        meta:
+          classificacao: publico
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização do grupo de material.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

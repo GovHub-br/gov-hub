@@ -106,15 +106,6 @@ sources:
           classificacao: pessoal
           dag_ingestao: fornecedor_ingest_dag
 
-      - name: grupo_servico
-        identifier: raw_grupo_servico
-        description: >
-            Grupos da hierarquia do catálogo de serviços. Granularidade: uma linha por
-            grupo.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_servico_hierarquia_ingest_dag
-
       - name: item_servico
         identifier: raw_item_servico
         description: >
@@ -280,6 +271,15 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_material_grupo_classe_ingest_dag
+
+      - name: grupo_servico
+        identifier: grupo_servico
+        description: >
+            Grupos da hierarquia do catálogo de serviços. Granularidade: uma linha por
+            grupo.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_servico_hierarquia_ingest_dag
 
       - name: item_material
         identifier: item_material

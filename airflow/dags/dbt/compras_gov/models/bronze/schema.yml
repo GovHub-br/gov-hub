@@ -558,3 +558,63 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+  - name: unidade_fornecimento_material
+    description: >-
+      Camada Bronze das Unidades de Fornecimento do Compras.gov.br.
+      Preserva os registros retornados pela API sem aplicação de regras
+      de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: codigoPdm
+        description: Código do PDM ao qual a unidade de fornecimento está associada.
+        meta:
+          classificacao: publico
+      - name: siglaUnidadeFornecimento
+        description: Sigla da unidade de fornecimento.
+        meta:
+          classificacao: publico
+      - name: nomeUnidadeFornecimento
+        description: Nome da unidade de fornecimento.
+        meta:
+          classificacao: publico
+      - name: descricaoUnidadeFornecimento
+        description: Descrição da unidade de fornecimento.
+        meta:
+          classificacao: publico
+      - name: siglaUnidadeMedida
+        description: Sigla da unidade de medida da unidade de fornecimento.
+        meta:
+          classificacao: publico
+      - name: capacidadeUnidadeFornecimento
+        description: >-
+          Capacidade da unidade de fornecimento. A origem entrega esta coluna
+          como decimal, única do catálogo de materiais até aqui.
+        meta:
+          classificacao: publico
+      - name: numeroSequencialUnidadeFornecimento
+        description: >-
+          Número sequencial da unidade de fornecimento dentro do PDM. A origem
+          não entrega um código próprio da unidade de fornecimento.
+        meta:
+          classificacao: publico
+      - name: statusUnidadeFornecimentoPdm
+        description: Status da associação entre a unidade de fornecimento e o PDM.
+        meta:
+          classificacao: publico
+      - name: statusUnidadeFornecimento
+        description: Status da unidade de fornecimento em si.
+        meta:
+          classificacao: publico
+      - name: dataHoraAtualizacao
+        description: >-
+          Data e hora da última atualização da unidade de fornecimento.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

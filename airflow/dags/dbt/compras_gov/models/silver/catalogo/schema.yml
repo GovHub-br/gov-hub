@@ -404,3 +404,100 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+  - name: slv_caracteristicas_material
+    description: >-
+      Características dos itens do catálogo de materiais e o valor que cada
+      item assume nelas. A Bronze acumula uma linha por ingestão; esta Silver
+      mantém a mais recente de cada par item e característica (dt_ingest), com
+      as colunas da Bronze em snake_case e os mesmos tipos. Granularidade: um
+      registro por item e característica; cada item tem um único valor por
+      característica.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [codigo_item, codigo_caracteristica]
+    columns:
+      - name: codigo_item
+        description: >-
+          Código do item de material. Primeira parte da chave composta e
+          ligação com slv_item_material.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_item_material')
+                field: codigo_item
+      - name: codigo_caracteristica
+        description: >-
+          Código alfanumérico da característica. Segunda parte da chave
+          composta. A origem entrega duas linhas sem o código, que a Silver
+          descarta.
+        meta:
+          classificacao: publico
+        data_tests:
+          - not_null
+      - name: item_sustentavel
+        description: >-
+          Indica se o item é sustentável, como a origem o entrega junto da
+          característica. É cópia do campo em slv_item_material e pode divergir
+          dele.
+        meta:
+          classificacao: publico
+      - name: status_item
+        description: >-
+          Indica se o item está ativo, como a origem o entrega junto da
+          característica. É cópia do campo em slv_item_material e pode divergir
+          dele.
+        meta:
+          classificacao: publico
+      - name: nome_caracteristica
+        description: Nome da característica na ingestão mais recente.
+        meta:
+          classificacao: publico
+      - name: status_caracteristica
+        description: Indica se a característica está ativa na origem.
+        meta:
+          classificacao: publico
+      - name: codigo_valor_caracteristica
+        description: >-
+          Código do valor que o item assume na característica. Nulo em parte
+          dos registros, quando o valor é livre e não vem de uma lista.
+        meta:
+          classificacao: publico
+      - name: nome_valor_caracteristica
+        description: Valor que o item assume na característica.
+        meta:
+          classificacao: publico
+      - name: status_valor_caracteristica
+        description: >-
+          Indica se o valor da característica está ativo na origem. Nulo quando
+          o código do valor é nulo.
+        meta:
+          classificacao: publico
+      - name: numero_caracteristica
+        description: >-
+          Posição da característica na descrição do item. Não identifica a
+          característica: um mesmo item pode repetir a posição.
+        meta:
+          classificacao: publico
+      - name: sigla_unidade_medida
+        description: >-
+          Sigla da unidade de medida do valor (ex.: V, A). Nula na maior parte
+          dos registros, quando o valor não tem unidade.
+        meta:
+          classificacao: publico
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização do registro na origem.
+        meta:
+          classificacao: publico
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

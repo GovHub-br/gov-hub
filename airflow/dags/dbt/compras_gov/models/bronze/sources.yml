@@ -97,16 +97,6 @@ sources:
           classificacao: pessoal
           dag_ingestao: fornecedor_ingest_dag
 
-      - name: item_servico
-        identifier: raw_item_servico
-        description: >
-            Itens da hierarquia do catálogo de serviços, ativos e inativos. Em object
-            storage, um item inativado mantém a linha ativa antiga: o status atual é o
-            do registro mais recente por dt_ingest. Granularidade: uma linha por item.
-        meta:
-          classificacao: publico
-          dag_ingestao: catalogo_servico_item_ingest_dag
-
       - name: itens_contratacoes
         identifier: raw_itens_contratacoes
         description: >
@@ -280,6 +270,16 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_material_item_ingest_dag
+
+      - name: item_servico
+        identifier: item_servico
+        description: >
+            Itens da hierarquia do catálogo de serviços, ativos e inativos. Em object
+            storage, um item inativado mantém a linha ativa antiga: o status atual é o
+            do registro mais recente por dt_ingest. Granularidade: uma linha por item.
+        meta:
+          classificacao: publico
+          dag_ingestao: catalogo_servico_item_ingest_dag
 
       - name: natureza_despesa_material
         identifier: natureza_despesa_material

@@ -241,8 +241,8 @@ entidades:
     granularidade: uma linha por seção
     dominio: catalogo
     dag: catalogo_servico_hierarquia_ingest_dag
-    origem_atual: compras_gov.raw_secao_servico
-    chave_primaria: [codigosecao]
+    origem_atual: 001_bnz_compras_gov.secao_servico
+    chave_primaria: [codigoSecao]
     classificacao: publico
     chaves: []
 

@@ -131,3 +131,160 @@ models:
       - name: dt_ingest
         description: Marca de ingestão da raw preservada pela Bronze, sem conversão de tipo.
         meta: {classificacao: publico}
+
+  - name: slv_arp_item
+    description: >-
+      Itens das atas de registro de preços, uma linha por
+      (numero_ata_registro_preco, co_uasg, numero_item, id_compra,
+      ni_fornecedor). Mesma regra da slv_arp: a API devolve na mesma resposta
+      vários lançamentos do mesmo item (exclusões e reinclusões), e a linha
+      escolhida é a da ingestão mais recente, a viva antes da excluída e, entre
+      essas, a de data_hora_inclusao mais recente. Itens que só têm lançamentos
+      excluídos continuam aqui, com item_excluido verdadeiro. Classificada como
+      pessoal porque o fornecedor pode ser pessoa física (CPF em ni_fornecedor).
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: pessoal
+    columns:
+      - name: numero_ata_registro_preco
+        description: Número da ata de registro de preço (ex. "00001/2023"). Parte da chave.
+        meta: {classificacao: publico}
+      - name: co_uasg
+        description: >-
+          Código da UASG gerenciadora da ata, normalizado a partir de
+          codigoUnidadeGerenciadora: só dígitos, com zeros à esquerda até 6
+          posições (ADR-0017). Parte da chave, no lugar da coluna crua.
+        meta: {classificacao: publico}
+      - name: numero_item
+        description: Número do item na ata (ex. "00003"), como texto. Parte da chave.
+        meta: {classificacao: publico}
+      - name: id_compra
+        description: Identificador da compra que originou a ata, sem normalização. Parte da chave.
+        meta: {classificacao: publico}
+      - name: ni_fornecedor
+        description: >-
+          Número de inscrição do fornecedor como veio da fonte. Parte da chave, e
+          não a nu_ni, porque fornecedor estrangeiro vem como texto sem dígitos
+          (ex. "ESTRANGEIRO_<NOME>"). Pode ser CPF: observado um fornecedor
+          pessoa física nos dados locais (dezembro de 2026).
+        meta: {classificacao: pessoal}
+      - name: nu_ni
+        description: >-
+          Número de inscrição do fornecedor normalizado a partir de niFornecedor:
+          só dígitos (ADR-0017). CNPJ (14 dígitos) ou CPF (11); nula para
+          fornecedor estrangeiro. Use as pontes de chaves.yml para chegar a
+          nu_cnpj ou nu_cpf.
+        meta: {classificacao: pessoal}
+      - name: codigo_unidade_gerenciadora
+        description: Código da UASG gerenciadora como veio da fonte. Para cruzar, use co_uasg.
+        meta: {classificacao: publico}
+      - name: nome_unidade_gerenciadora
+        description: Nome da unidade gerenciadora da ata.
+        meta: {classificacao: publico}
+      - name: nome_razao_social_fornecedor
+        description: Nome ou razão social do fornecedor; nome de pessoa quando o fornecedor é pessoa física.
+        meta: {classificacao: pessoal}
+      - name: classificacao_fornecedor
+        description: Posição do fornecedor na classificação da compra, como veio da fonte.
+        meta: {classificacao: publico}
+      - name: situacao_sicaf
+        description: Situação do fornecedor no SICAF, como veio da fonte.
+        meta: {classificacao: publico}
+      - name: numero_compra
+        description: Número da compra à qual a ata está vinculada.
+        meta: {classificacao: publico}
+      - name: ano_compra
+        description: Ano da compra, como texto.
+        meta: {classificacao: publico}
+      - name: codigo_modalidade_compra
+        description: Código da modalidade da compra.
+        meta: {classificacao: publico}
+      - name: nome_modalidade_compra
+        description: Nome da modalidade da compra.
+        meta: {classificacao: publico}
+      - name: numero_controle_pncp_compra
+        description: Identificador de controle da compra no PNCP.
+        meta: {classificacao: publico}
+      - name: numero_controle_pncp_ata
+        description: Identificador de controle da ata no PNCP.
+        meta: {classificacao: publico}
+      - name: data_assinatura
+        description: Data de assinatura da ata, em texto.
+        meta: {classificacao: publico}
+      - name: data_vigencia_inicial
+        description: Início da vigência da ata, em texto.
+        meta: {classificacao: publico}
+      - name: data_vigencia_final
+        description: >-
+          Fim da vigência da ata, em texto. Nos itens com mais de uma linha viva,
+          costuma ser a única coluna de negócio que difere (hipótese: prorrogação
+          da vigência registrada como lançamento novo).
+        meta: {classificacao: publico}
+      - name: codigo_item
+        description: Código do item no catálogo de material ou serviço.
+        meta: {classificacao: publico}
+      - name: descricao_item
+        description: Descrição do item.
+        meta: {classificacao: publico}
+      - name: tipo_item
+        description: Tipo do item (material ou serviço), como veio da fonte.
+        meta: {classificacao: publico}
+      - name: codigo_pdm
+        description: Código do Padrão Descritivo de Material do item.
+        meta: {classificacao: publico}
+      - name: nome_pdm
+        description: Nome do Padrão Descritivo de Material do item.
+        meta: {classificacao: publico}
+      - name: quantidade_homologada_item
+        description: Quantidade homologada do item na compra.
+        meta: {classificacao: publico}
+      - name: quantidade_homologada_vencedor
+        description: Quantidade homologada para o fornecedor vencedor.
+        meta: {classificacao: publico}
+      - name: quantidade_empenhada
+        description: Quantidade já empenhada do item.
+        meta: {classificacao: publico}
+      - name: valor_unitario
+        description: Valor unitário registrado, em reais.
+        meta: {classificacao: publico}
+      - name: valor_total
+        description: Valor total registrado para o item e fornecedor, em reais, sem recálculo.
+        meta: {classificacao: publico}
+      - name: maximo_adesao
+        description: Quantidade máxima admitida em adesões ao item.
+        meta: {classificacao: publico}
+      - name: percentual_maior_desconto
+        description: Percentual de maior desconto, quando a compra é por desconto.
+        meta: {classificacao: publico}
+      - name: data_hora_inclusao
+        description: >-
+          Data e hora da inclusão do lançamento, em texto ISO 8601. Desempata os
+          lançamentos vivos de um mesmo item.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao
+        description: >-
+          Data e hora da última atualização, em texto ISO 8601. Na linha excluída é
+          a data da exclusão.
+        meta: {classificacao: publico}
+      - name: data_hora_exclusao
+        description: Data e hora da exclusão do lançamento, quando houver, em texto.
+        meta: {classificacao: publico}
+      - name: item_excluido
+        description: >-
+          Indica que o lançamento escolhido foi excluído na fonte. Só é verdadeiro
+          quando o item não tem nenhum lançamento vivo na ingestão mais recente.
+        meta: {classificacao: publico}
+      - name: qt_linhas_vivas_na_ingestao
+        description: >-
+          Quantas linhas vivas (não excluídas) a chave tinha na ingestão
+          escolhida. Documenta um problema da API: valor maior que 1 significa
+          que a fonte devolveu dois lançamentos vivos do mesmo item e a escolha,
+          pelo data_hora_inclusao mais recente, é ambígua (209 itens nos dados
+          locais, dezembro de 2026). Zero quando o item só tem lançamentos
+          excluídos.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca da ingestão da linha escolhida, em texto ISO 8601 sem fuso.
+        meta: {classificacao: publico}

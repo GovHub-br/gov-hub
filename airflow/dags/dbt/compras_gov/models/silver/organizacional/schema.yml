@@ -158,15 +158,23 @@ models:
           Código do órgão ao qual a UASG pertence. É a chave de agregação institucional
           mais alta usada pelos sistemas estruturantes e cruza com co_orgao de
           slv_orgao. Normalizada a partir da coluna de origem 'codigoOrgao': só dígitos,
-          com zeros à esquerda até 5 posições.
+          com zeros à esquerda até 5 posições. A fonte tem UASG ativa apontando para
+          órgão que não existe no cadastro de órgãos, nem entre os inativos (ex. UASG
+          373056, órgão 20111); a linha é mantida como veio, e um join com slv_orgao
+          a perde se for inner.
         meta:
           classificacao: publico
         data_tests:
           - not_null
+          # warn, não error: a fonte tem UASG órfã (ver a descrição) e a Silver
+          # reflete a fonte em vez de descartar a linha. O teste segue listando os
+          # órfãos no log da task sem derrubar a DAG.
           - relationships:
               arguments:
                 to: ref('slv_orgao')
                 field: co_orgao
+              config:
+                severity: warn
       - name: codigo_uasg
         description: >-
           Código da UASG como informado pela fonte (codigoUasg), texto de 6 dígitos.

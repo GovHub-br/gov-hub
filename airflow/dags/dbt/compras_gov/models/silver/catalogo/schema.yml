@@ -205,6 +205,7 @@ models:
         meta:
           classificacao: publico
         data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('slv_pdm_material')
@@ -503,8 +504,9 @@ models:
   - name: slv_secao_servico
     description: >-
       Seções da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
-      acumula uma linha por seção a cada ingestão; esta Silver mantém a mais
-      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      acumula uma linha por seção a cada ingestão; esta Silver mantém a versão
+      mais recente de cada código pela dataHoraAtualizacao da origem, com o
+      dt_ingest apenas desempatando, e descarta registros sem código.
       A ingestão consulta só seções ativas (statusSecao=true): uma seção
       inativada deixa de chegar, e aqui fica a última versão recebida.
       Granularidade: uma linha por seção.
@@ -538,8 +540,9 @@ models:
   - name: slv_divisao_servico
     description: >-
       Divisões da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
-      acumula uma linha por divisão a cada ingestão; esta Silver mantém a mais
-      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      acumula uma linha por divisão a cada ingestão; esta Silver mantém a versão
+      mais recente de cada código pela dataHoraAtualizacao da origem, com o
+      dt_ingest apenas desempatando, e descarta registros sem código.
       A ingestão consulta só divisões ativas (statusDivisao=true): uma divisão
       inativada deixa de chegar, e aqui fica a última versão recebida.
       Granularidade: uma linha por divisão.
@@ -586,8 +589,9 @@ models:
   - name: slv_grupo_servico
     description: >-
       Grupos da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
-      acumula uma linha por grupo a cada ingestão; esta Silver mantém a mais
-      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      acumula uma linha por grupo a cada ingestão; esta Silver mantém a versão
+      mais recente de cada código pela dataHoraAtualizacao da origem, com o
+      dt_ingest apenas desempatando, e descarta registros sem código.
       A ingestão consulta só grupos ativos (statusGrupo=true): um grupo
       inativado deixa de chegar, e aqui fica a última versão recebida.
       Granularidade: uma linha por grupo.
@@ -639,8 +643,9 @@ models:
   - name: slv_classe_servico
     description: >-
       Classes da hierarquia do catálogo de serviços do Compras.gov.br. A Bronze
-      acumula uma linha por classe a cada ingestão; esta Silver mantém a mais
-      recente de cada código (maior dt_ingest) e descarta registros sem código.
+      acumula uma linha por classe a cada ingestão; esta Silver mantém a versão
+      mais recente de cada código pela dataHoraAtualizacao da origem, com o
+      dt_ingest apenas desempatando, e descarta registros sem código.
       A ingestão consulta as classes sem filtro de situação.
       Granularidade: uma linha por classe.
     meta:

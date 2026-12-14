@@ -393,7 +393,10 @@ entidades:
 
   arp:
     descricao: >-
-      Atas de Registro de Preço consultadas no módulo ARP do Compras.gov.br.
+      Atas de Registro de Preço consultadas no módulo ARP do Compras.gov.br. A
+      fonte guarda o histórico de lançamentos: cada exclusão e reinclusão é uma
+      linha nova, e a antiga fica com ataExcluido = true, na mesma resposta da
+      API. A Silver slv_arp escolhe uma linha por chave (ver o schema.yml dela).
     granularidade: uma linha por ata de registro de preço e compra
     dominio: arp
     dag: arp_ingest_dag
@@ -401,15 +404,30 @@ entidades:
     origem_atual: 001_bnz_compras_gov.arp
     chave_primaria: [numeroAtaRegistroPreco, idCompra]
     classificacao: publico
-    chaves: []
+    chaves:
+      - chave: co_uasg
+        coluna: codigoUnidadeGerenciadora
+        verificado: true
+        observacao: >-
+          Código da UASG gerenciadora, sempre com 6 dígitos: 1.156 das 1.157 UGs
+          da raw local estavam na Bronze da UASG (dezembro de 2026).
+      - chave: co_orgao
+        coluna: codigoOrgao
+        verificado: true
+        observacao: >-
+          Chega como inteiro, sem os zeros à esquerda. 17 dos 363 órgãos não
+          estavam no cadastro quando ele só tinha os ativos; recontar com os
+          inativos ingeridos.
 
   arp_item:
     descricao: >-
-      Itens associados às Atas de Registro de Preço do Compras.gov.br.
+      Itens associados às Atas de Registro de Preço do Compras.gov.br. Como na
+      ata, exclusões e reinclusões viram linhas novas, com itemExcluido = true
+      na antiga.
     granularidade: uma linha por item, fornecedor, ata, unidade gerenciadora e compra
     dominio: arp
     dag: arp_item_ingest_dag
-    origem_atual: compras_gov.raw_arp_item
+    origem_atual: 001_bnz_compras_gov.arp_item
     chave_primaria:
       [
         numeroAtaRegistroPreco,
@@ -419,37 +437,70 @@ entidades:
         niFornecedor,
       ]
     classificacao: publico
-    chaves: []
+    chaves:
+      - chave: co_uasg
+        coluna: codigoUnidadeGerenciadora
+        verificado: true
+      - chave: nu_ni
+        coluna: niFornecedor
+        verificado: true
 
   arp_unidades_item:
     descricao: >-
-      Unidades vinculadas aos itens das Atas de Registro de Preço.
-    granularidade: uma linha por unidade vinculada a um item de ata
+      Unidades vinculadas aos itens das Atas de Registro de Preço. Não há
+      chave natural: a API devolve, para o mesmo item, linhas da mesma unidade
+      que só diferem em quantidadeRegistrada, e linhas inteiramente iguais.
+    granularidade: uma linha por unidade vinculada a um item de ata, como a API devolve
     dominio: arp
     dag: arp_detalhes_ingest_dag
-    origem_atual: compras_gov.raw_arp_unidades_item
+    origem_atual: 001_bnz_compras_gov.arp_unidades_item
     chave_primaria: []
     classificacao: publico
-    chaves: []
+    chaves:
+      - chave: co_uasg
+        coluna: codigoUnidadeGerenciadora
+        verificado: true
+        observacao: >-
+          UASG gerenciadora da ata. A unidade vinculada (codigoUnidade) também é
+          uma UASG, mas o catálogo só mapeia uma coluna por chave.
 
   arp_adesoes_item:
     descricao: >-
-      Adesões vinculadas aos itens das Atas de Registro de Preço.
-    granularidade: uma linha por adesão vinculada a um item de ata
+      Adesões vinculadas aos itens das Atas de Registro de Preço. Cada linha é
+      uma adesão: a mesma unidade não participante pode aderir ao mesmo item em
+      datas diferentes.
+    granularidade: uma linha por adesão de uma unidade não participante a um item de ata
     dominio: arp
     dag: arp_detalhes_ingest_dag
-    origem_atual: compras_gov.raw_arp_adesoes_item
-    chave_primaria: []
+    origem_atual: 001_bnz_compras_gov.arp_adesoes_item
+    chave_primaria:
+      [
+        numeroAtaRegistroPreco,
+        codigoUnidadeGerenciadora,
+        numeroItem,
+        unidadeNaoParticipante,
+        dataAprovacaoAnalise,
+      ]
     classificacao: publico
-    chaves: []
+    chaves:
+      - chave: co_uasg
+        coluna: codigoUnidadeGerenciadora
+        verificado: true
+        observacao: >-
+          UASG gerenciadora da ata. unidadeNaoParticipante vem como
+          "156059 - NOME": extrair o código antes de normalizá-lo.
 
   arp_empenhos_saldo:
     descricao: >-
-      Empenhos e saldos vinculados às Atas de Registro de Preço.
-    granularidade: uma linha por empenho e saldo de uma ata
+      Empenhos e saldos vinculados às Atas de Registro de Preço, por item e
+      unidade.
+    granularidade: uma linha por item de ata e unidade
     dominio: arp
     dag: arp_detalhes_ingest_dag
-    origem_atual: compras_gov.raw_arp_empenhos_saldo
-    chave_primaria: []
+    origem_atual: 001_bnz_compras_gov.arp_empenhos_saldo
+    chave_primaria: [numeroAtaRegistroPreco, codigoUnidadeGerenciadora, numeroItem, unidade]
     classificacao: publico
-    chaves: []
+    chaves:
+      - chave: co_uasg
+        coluna: codigoUnidadeGerenciadora
+        verificado: true

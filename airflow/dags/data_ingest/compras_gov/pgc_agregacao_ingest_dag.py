@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 import logging
 import time
 from airflow.sdk import dag, task, Param, get_current_context
-from batching import chunked
+from batching import chunked, limit_local
 from cliente_compras_gov import ClienteComprasGov
 from landing_zone import distinct_raw_values, write_raw, asset_raw
 
@@ -59,6 +59,7 @@ def pgc_agregacao_dag() -> None:
         if not codigos:
             raise RuntimeError("Nenhum CNPJ de órgão foi encontrado na entidade 'orgao'.")
 
+        codigos = limit_local(codigos, "INGEST_MAX_ORGAOS", "órgãos")
         blocos = chunked(codigos, BLOCK_SIZE)
         logging.info(
             "PGC Agregação: %s órgãos em %s blocos de até %s para processar",

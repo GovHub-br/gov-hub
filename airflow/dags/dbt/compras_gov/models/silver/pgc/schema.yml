@@ -17,23 +17,27 @@ models:
     data_tests:
       - gov_bricks.unicidade_composta:
           arguments:
-            colunas: [orgao, ano]
+            colunas: [nu_cnpj, ano]
     columns:
-      - name: orgao
+      - name: nu_cnpj
         description: >-
-          CNPJ do órgão, como veio da fonte; com ano, identifica o registro. A Silver
-          não normaliza o formato (observado nos dados locais: 14 dígitos em todas as linhas).
+          CNPJ do órgão normalizado a partir de orgao: só dígitos, 14 posições. Chave
+          conformada para cruzar com outros sistemas; com ano, identifica o registro.
         meta: {classificacao: publico}
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('slv_orgao')
-                field: cnpj_cpf_orgao
+                # A fonte do órgão perde os zeros à esquerda do CNPJ.
+                field: lpad(cnpj_cpf_orgao, 14, '0')
               config:
                 severity: warn
+      - name: orgao
+        description: CNPJ do órgão, como veio da fonte. Para cruzar, use nu_cnpj.
+        meta: {classificacao: publico}
       - name: ano
-        description: Ano do Plano de Contratações Anual; com orgao, identifica o registro.
+        description: Ano do Plano de Contratações Anual; com nu_cnpj, identifica o registro.
         meta: {classificacao: publico}
         data_tests:
           - not_null

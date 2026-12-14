@@ -27,6 +27,213 @@ models:
         meta:
           classificacao: publico
 
+  - name: arp_item
+    description: >-
+      Camada Bronze dos itens das Atas de Registro de Preço do Compras.gov.br
+      (/modulo-arp/2_consultarARPItem). Preserva os registros retornados pela API
+      sem aplicação de regras de negócio e acumula uma linha por ingestão. A API
+      devolve, na mesma resposta, várias linhas do mesmo item: cada exclusão e
+      reinclusão é um lançamento novo, e o antigo fica com itemExcluido = true. A
+      Silver slv_arp_item escolhe uma por chave.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: numeroAtaRegistroPreco
+        description: Número da ata (ex. "00005/2024"). Parte da chave do item.
+        meta:
+          classificacao: publico
+
+      - name: codigoUnidadeGerenciadora
+        description: >-
+          Código da UASG gerenciadora da ata, em texto com 6 dígitos. Parte da
+          chave do item; a Silver expõe a chave conformada co_uasg.
+        meta:
+          classificacao: publico
+
+      - name: numeroItem
+        description: Número do item na ata (ex. "00003"). Parte da chave do item.
+        meta:
+          classificacao: publico
+
+      - name: idCompra
+        description: Identificador da compra que originou a ata. Parte da chave do item.
+        meta:
+          classificacao: publico
+
+      - name: niFornecedor
+        description: >-
+          Número de inscrição do fornecedor (CNPJ, CPF ou UASG). Parte da chave do
+          item; a Silver expõe a chave conformada nu_ni.
+        meta:
+          classificacao: publico
+
+      - name: itemExcluido
+        description: >-
+          Indica que o lançamento foi excluído na fonte. A linha excluída continua
+          sendo devolvida pela API ao lado da que a substituiu.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraInclusao
+        description: >-
+          Data e hora da inclusão do lançamento, em texto ISO 8601. Separa os
+          lançamentos de um mesmo item.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacao
+        description: >-
+          Data e hora da última atualização, em texto ISO 8601. Na linha excluída é
+          a data da exclusão.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico
+
+  - name: arp_unidades_item
+    description: >-
+      Camada Bronze das unidades vinculadas a cada item de ata
+      (/modulo-arp/3_consultarUnidadesItem), gravada pela arp_detalhes_ingest_dag
+      uma vez por bloco de itens. Preserva as linhas como a API devolve: não há
+      chave natural, porque a mesma unidade aparece no mesmo item com quantidades
+      diferentes, e há linhas inteiramente iguais. Todas as linhas de um item saem
+      com o mesmo dt_ingest.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: numeroAtaRegistroPreco
+        description: Número da ata, copiado pela ingestão da consulta à API.
+        meta:
+          classificacao: publico
+
+      - name: codigoUnidadeGerenciadora
+        description: Código da UASG gerenciadora da ata, copiado pela ingestão.
+        meta:
+          classificacao: publico
+
+      - name: numeroItem
+        description: Número do item na ata, copiado pela ingestão.
+        meta:
+          classificacao: publico
+
+      - name: codigoUnidade
+        description: Código da UASG vinculada ao item (gerenciadora ou participante).
+        meta:
+          classificacao: publico
+
+      - name: dataHoraExclusao
+        description: >-
+          Data e hora da exclusão. Sempre nula na raw, por isso o Parquet a tipa
+          como inteiro; a Silver converte para texto, como nas outras entidades.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do bloco que trouxe a linha.
+        meta:
+          classificacao: publico
+
+  - name: arp_adesoes_item
+    description: >-
+      Camada Bronze das adesões a cada item de ata
+      (/modulo-arp/5_consultarAdesoesItem), gravada pela arp_detalhes_ingest_dag.
+      Cada linha é uma adesão: a mesma unidade não participante adere ao mesmo
+      item em datas e quantidades diferentes.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: numeroAtaRegistroPreco
+        description: Número da ata, copiado pela ingestão da consulta à API.
+        meta:
+          classificacao: publico
+
+      - name: codigoUnidadeGerenciadora
+        description: Código da UASG gerenciadora da ata, copiado pela ingestão.
+        meta:
+          classificacao: publico
+
+      - name: numeroItem
+        description: Número do item na ata, copiado pela ingestão.
+        meta:
+          classificacao: publico
+
+      - name: unidadeNaoParticipante
+        description: >-
+          Unidade que aderiu à ata, no formato "156059 - NOME": código da UASG e
+          nome no mesmo texto.
+        meta:
+          classificacao: publico
+
+      - name: dataAprovacaoAnalise
+        description: Data de aprovação da adesão. Pode ser nula (10 linhas em dezembro de 2026).
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do bloco que trouxe a linha.
+        meta:
+          classificacao: publico
+
+  - name: arp_empenhos_saldo
+    description: >-
+      Camada Bronze dos empenhos e saldos por item de ata e unidade
+      (/modulo-arp/4_consultarEmpenhosSaldoItem), gravada pela
+      arp_detalhes_ingest_dag uma vez por bloco de atas.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: numeroAtaRegistroPreco
+        description: Número da ata, copiado pela ingestão da consulta à API.
+        meta:
+          classificacao: publico
+
+      - name: codigoUnidadeGerenciadora
+        description: Código da UASG gerenciadora da ata, copiado pela ingestão.
+        meta:
+          classificacao: publico
+
+      - name: numeroItem
+        description: Número do item na ata.
+        meta:
+          classificacao: publico
+
+      - name: unidade
+        description: Código da UASG cujo empenho e saldo a linha descreve.
+        meta:
+          classificacao: publico
+
+      - name: tipo
+        description: Papel da unidade na ata (GERENCIADORA, PARTICIPANTE ou NÃO PARTICIPANTE).
+        meta:
+          classificacao: publico
+
+      - name: dataHoraInclusao
+        description: >-
+          Data e hora da inclusão. Sempre nula na raw, por isso o Parquet a tipa
+          como inteiro; a Silver converte para texto, como nas outras entidades.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do bloco que trouxe a linha.
+        meta:
+          classificacao: publico
+
   - name: grupo_material
     description: >-
       Camada Bronze dos Grupos de Material do Compras.gov.br.

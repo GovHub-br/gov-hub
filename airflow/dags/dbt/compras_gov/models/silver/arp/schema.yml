@@ -354,3 +354,96 @@ models:
       - name: dt_ingest
         description: Marca da ingestão da linha escolhida, em texto ISO 8601 sem fuso.
         meta: {classificacao: publico}
+
+  - name: slv_arp_unidades_item
+    description: >-
+      Unidades vinculadas a cada item de ata. Não há chave natural: a API
+      devolve, para o mesmo item, linhas da mesma unidade que só diferem em
+      quantidade_registrada, e linhas inteiramente iguais. Por isso o recorte é
+      por item: todas as linhas da ingestão mais recente de cada
+      (numero_ata_registro_preco, co_uasg, numero_item), sem distinct, porque
+      tirar as linhas iguais mudaria a soma de quantidade_registrada.
+      qt_linhas_iguais_na_ingestao as deixa visíveis para a Gold.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: numero_ata_registro_preco
+        description: Número da ata, copiado pela ingestão da consulta à API. Parte do recorte.
+        meta: {classificacao: publico}
+      - name: co_uasg
+        description: >-
+          Código da UASG gerenciadora da ata, normalizado a partir de
+          codigoUnidadeGerenciadora (ADR-0017). Parte do recorte.
+        meta: {classificacao: publico}
+      - name: numero_item
+        description: Número do item na ata, como texto. Parte do recorte.
+        meta: {classificacao: publico}
+      - name: codigo_unidade_gerenciadora
+        description: Código da UASG gerenciadora como copiado pela ingestão. Para cruzar, use co_uasg.
+        meta: {classificacao: publico}
+      - name: numero_ata
+        description: Número da ata como a API o devolve na resposta.
+        meta: {classificacao: publico}
+      - name: unidade_gerenciadora
+        description: Unidade gerenciadora como a API a devolve na resposta.
+        meta: {classificacao: publico}
+      - name: codigo_unidade
+        description: Código da UASG vinculada ao item (gerenciadora ou participante).
+        meta: {classificacao: publico}
+      - name: nome_unidade
+        description: Nome da unidade vinculada ao item.
+        meta: {classificacao: publico}
+      - name: tipo_unidade
+        description: Papel da unidade no item, como veio da fonte.
+        meta: {classificacao: publico}
+      - name: codigo_pdm
+        description: Código do Padrão Descritivo de Material do item, em texto.
+        meta: {classificacao: publico}
+      - name: descricao_item
+        description: Descrição do item.
+        meta: {classificacao: publico}
+      - name: fornecedor
+        description: Fornecedor do item, como texto livre da fonte.
+        meta: {classificacao: publico}
+      - name: quantidade_registrada
+        description: Quantidade registrada para a unidade no item.
+        meta: {classificacao: publico}
+      - name: saldo_adesoes
+        description: Saldo disponível para adesões.
+        meta: {classificacao: publico}
+      - name: saldo_remanejamento_empenho
+        description: Saldo para remanejamento de empenho.
+        meta: {classificacao: publico}
+      - name: qtd_limite_adesao
+        description: Quantidade limite para adesões.
+        meta: {classificacao: publico}
+      - name: qtd_limite_informado_compra
+        description: Quantidade limite informada na compra.
+        meta: {classificacao: publico}
+      - name: aceita_adesao
+        description: Indica se o item aceita adesão.
+        meta: {classificacao: publico}
+      - name: data_hora_inclusao
+        description: Data e hora da inclusão, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: data_hora_exclusao
+        description: >-
+          Data e hora da exclusão. Sempre nula na raw, que por isso a tipa como
+          inteiro; convertida para texto, como nas outras entidades da ARP.
+        meta: {classificacao: publico}
+      - name: qt_linhas_iguais_na_ingestao
+        description: >-
+          Quantas linhas idênticas a esta (todas as colunas da Bronze) o item tem
+          na mesma ingestão, ela inclusa. Documenta um problema da API: valor
+          maior que 1 marca provável duplicação na resposta, que a Silver não
+          remove por não poder distingui-la de registros legítimos iguais.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca da ingestão mais recente do item, comum a todas as linhas dele.
+        meta: {classificacao: publico}

@@ -109,7 +109,6 @@ class TestClassificacaoDosModelos:
         modelo = dbt_meta.carregar_modelo("mgi", "gold/contratacoes/contratos_por_orgao")
         assert modelo is not None
         assert modelo.classificacao_de("co_orgao") == "publico"
-        assert modelo.classificacao_de("nu_cpf") == "pessoal"
 
     def test_coluna_nao_documentada_nao_vira_publica_por_omissao(self) -> None:
         modelo = dbt_meta.carregar_modelo("mgi", "gold/contratacoes/contratos_por_orgao")

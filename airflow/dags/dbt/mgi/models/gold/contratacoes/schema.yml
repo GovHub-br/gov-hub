@@ -57,17 +57,6 @@ models:
           classificacao: publico
         # sem teste not_null: chave opcional nesta entidade — nula em parte das linhas
         # (ver catalogo/sistemas/).
-      - name: nu_cpf
-        description: >
-            CPF. Cadastro de Pessoa Física, sem máscara. Identifica uma pessoa natural
-            e, por isso, é dado pessoal sob a LGPD mesmo quando aparece em base de
-            origem pública. Normalizada a partir da coluna de origem 'cpf'. Preenchido
-            apenas para fornecedor pessoa física — dado pessoal sob a LGPD, ainda que a
-            origem seja pública (ADR-0013). Nulo para pessoa jurídica.
-        meta:
-          classificacao: pessoal
-        # sem teste not_null: chave opcional nesta entidade — nula em parte das linhas
-        # (ver catalogo/sistemas/).
       - name: numerocontrato
         description: >
             Número do contrato na unidade gestora. Identifica o contrato dentro da

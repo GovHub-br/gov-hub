@@ -609,8 +609,17 @@ O que está feito e o que não está, para você não redescobrir.
   e no SQL da Gold `contratos_por_orgao` (`grep -rn PREENCHER airflow/dags/dbt`).
 - A ARP é o primeiro domínio no modelo Parquet → DuckDB → PostgreSQL (receita
   na seção 5): Bronze `001_bnz_compras_gov.arp` (modelo `arp`) e Silver
-  `002_slv_arp.arp` (modelo `slv_arp`), na `duckdb_mgi_transform_dag`. As
-  entidades `arp_item` e `arp_detalhes` ainda não são modeladas. O órgão é o
+  `002_slv_arp.arp` (modelo `slv_arp`), na `duckdb_mgi_transform_dag`. As cinco
+  entidades do domínio têm Bronze e Silver tratada em `002_slv_arp`: `arp`,
+  `arp_item`, `arp_empenhos_saldo`, `arp_adesoes_item` e `arp_unidades_item`
+  (esta sem chave natural: guarda todas as linhas da ingestão mais recente de
+  cada item). A API devolve na mesma resposta vários lançamentos da mesma ata ou
+  item (exclusões e reinclusões, marcadas por `ata_excluido`/`item_excluido`);
+  a Silver fica com a ingestão mais recente, a linha viva e, entre as vivas, o
+  `data_hora_inclusao` mais recente. Duas colunas documentam problemas da API
+  em vez de escondê-los: `qt_linhas_vivas_na_ingestao` (ata e item; maior que 1
+  é escolha ambígua) e `qt_linhas_iguais_na_ingestao` (unidades; maior que 1 é
+  provável duplicação). O tratamento das duas fica para a Gold. O órgão é o
   segundo, e o primeiro com Silver tratada e chave conformada: Bronze
   `001_bnz_compras_gov.orgao` (modelo `orgao`) e Silver `002_slv_organizacional.orgao`
   (modelo `slv_orgao`, uma linha por `co_orgao`). A UASG é a terceira, no mesmo

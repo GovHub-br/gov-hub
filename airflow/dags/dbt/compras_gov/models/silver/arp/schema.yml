@@ -458,3 +458,53 @@ models:
       - name: dt_ingest
         description: Marca da ingestão mais recente do item, comum a todas as linhas dele.
         meta: {classificacao: publico}
+
+  - name: slv_arp_adesoes_item
+    description: >-
+      Adesões a itens de ata, uma linha por (numero_ata_registro_preco, co_uasg,
+      numero_item, unidade_nao_participante, data_aprovacao_analise), a da
+      ingestão mais recente. A data entra na chave porque a mesma unidade adere
+      ao mesmo item em datas e quantidades diferentes. Adesões sem data são
+      mantidas.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: numero_ata_registro_preco
+        description: Número da ata, copiado pela ingestão da consulta à API. Parte da chave.
+        meta: {classificacao: publico}
+      - name: co_uasg
+        description: >-
+          Código da UASG gerenciadora da ata, normalizado a partir de
+          codigoUnidadeGerenciadora (ADR-0017). Parte da chave.
+        meta: {classificacao: publico}
+      - name: numero_item
+        description: Número do item na ata, como texto. Parte da chave.
+        meta: {classificacao: publico}
+      - name: unidade_nao_participante
+        description: >-
+          Unidade que aderiu, no formato "156059 - NOME" (código da UASG e nome no
+          mesmo texto). Parte da chave.
+        meta: {classificacao: publico}
+      - name: data_aprovacao_analise
+        description: >-
+          Data de aprovação da adesão, em texto. Parte da chave; pode ser nula (5
+          adesões nos dados locais, dezembro de 2026), e essas linhas são mantidas.
+        meta: {classificacao: publico}
+      - name: codigo_unidade_gerenciadora
+        description: Código da UASG gerenciadora como copiado pela ingestão. Para cruzar, use co_uasg.
+        meta: {classificacao: publico}
+      - name: numero_ata
+        description: Número da ata como a API o devolve na resposta.
+        meta: {classificacao: publico}
+      - name: unidade_gerenciadora
+        description: Unidade gerenciadora como a API a devolve na resposta.
+        meta: {classificacao: publico}
+      - name: quantidade_aprovada_adesao
+        description: Quantidade aprovada na adesão.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca da ingestão da linha escolhida, em texto ISO 8601 sem fuso.
+        meta: {classificacao: publico}

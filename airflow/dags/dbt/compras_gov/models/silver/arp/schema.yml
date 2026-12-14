@@ -288,3 +288,58 @@ models:
       - name: dt_ingest
         description: Marca da ingestão da linha escolhida, em texto ISO 8601 sem fuso.
         meta: {classificacao: publico}
+
+  - name: slv_arp_empenhos_saldo
+    description: >-
+      Empenhos e saldos por item de ata e unidade, uma linha por
+      (numero_ata_registro_preco, co_uasg, numero_item, unidade), a da ingestão
+      mais recente. A chave natural não se repete dentro de uma ingestão, então
+      dt_ingest basta para desempatar.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    columns:
+      - name: numero_ata_registro_preco
+        description: Número da ata, copiado pela ingestão da consulta à API. Parte da chave.
+        meta: {classificacao: publico}
+      - name: co_uasg
+        description: >-
+          Código da UASG gerenciadora da ata, normalizado a partir de
+          codigoUnidadeGerenciadora (ADR-0017). Parte da chave.
+        meta: {classificacao: publico}
+      - name: numero_item
+        description: Número do item na ata, como texto. Parte da chave.
+        meta: {classificacao: publico}
+      - name: unidade
+        description: >-
+          Código da UASG cujo empenho e saldo a linha descreve, como veio da fonte.
+          Parte da chave.
+        meta: {classificacao: publico}
+      - name: codigo_unidade_gerenciadora
+        description: Código da UASG gerenciadora como copiado pela ingestão. Para cruzar, use co_uasg.
+        meta: {classificacao: publico}
+      - name: tipo
+        description: Papel da unidade na ata (GERENCIADORA, PARTICIPANTE ou NÃO PARTICIPANTE).
+        meta: {classificacao: publico}
+      - name: quantidade_registrada
+        description: Quantidade registrada para a unidade no item.
+        meta: {classificacao: publico}
+      - name: quantidade_empenhada
+        description: Quantidade já empenhada pela unidade no item.
+        meta: {classificacao: publico}
+      - name: saldo_empenho
+        description: Saldo ainda disponível para empenho pela unidade no item.
+        meta: {classificacao: publico}
+      - name: data_hora_inclusao
+        description: >-
+          Data e hora da inclusão. Sempre nula na raw, que por isso a tipa como
+          inteiro; convertida para texto, como nas outras entidades da ARP.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao
+        description: Data e hora da última atualização, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: dt_ingest
+        description: Marca da ingestão da linha escolhida, em texto ISO 8601 sem fuso.
+        meta: {classificacao: publico}

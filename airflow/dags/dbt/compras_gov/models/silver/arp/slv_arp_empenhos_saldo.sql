@@ -1,0 +1,61 @@
+-- Tabela 002_slv_arp.arp_empenhos_saldo (schema da pasta, ADR-0010; tabela sem a sigla
+-- `slv_`, ADR-0023). Database, materialização e a tag `duckdb` vêm de dbt_project.yml.
+-- Silver tratada: uma linha por (numero_ata_registro_preco, co_uasg, numero_item,
+-- unidade), a da ingestão mais recente. A chave natural é limpa (nenhuma repetição
+-- dentro de uma mesma ingestão), então dt_ingest basta para desempatar. As colunas da
+-- Bronze seguem com os mesmos tipos, só renomeadas para snake_case, mais a chave
+-- conformada co_uasg da UASG gerenciadora (ADR-0017).
+with
+    bronze as (select * from {{ ref("arp_empenhos_saldo") }}),
+
+    conformado as (
+        select
+            "numeroAtaRegistroPreco" as numero_ata_registro_preco,
+            {{ gov_bricks.chave_conformada("co_uasg", '"codigoUnidadeGerenciadora"') }} as co_uasg,
+            "numeroItem" as numero_item,
+            "unidade" as unidade,
+            "codigoUnidadeGerenciadora" as codigo_unidade_gerenciadora,
+            "tipo" as tipo,
+            "quantidadeRegistrada" as quantidade_registrada,
+            "quantidadeEmpenhada" as quantidade_empenhada,
+            "saldoEmpenho" as saldo_empenho,
+            -- Sempre nula na raw, o Parquet a tipa como inteiro. Texto, como a
+            -- data_hora_inclusao das outras entidades da ARP, até o ADR-0016 tipar na
+            -- origem.
+            cast("dataHoraInclusao" as varchar) as data_hora_inclusao,
+            "dataHoraAtualizacao" as data_hora_atualizacao,
+            dt_ingest
+        from bronze
+    ),
+
+    versionado as (
+        select
+            conformado.*,
+            row_number() over (
+                partition by numero_ata_registro_preco, co_uasg, numero_item, unidade order by dt_ingest desc
+            ) as nu_versao
+        from conformado
+        -- Filtra a chave conformada, não a coluna crua: um código sem dígitos vira
+        -- nulo na normalização.
+        where
+            numero_ata_registro_preco is not null
+            and co_uasg is not null
+            and numero_item is not null
+            and unidade is not null
+    )
+
+select
+    numero_ata_registro_preco,
+    co_uasg,
+    numero_item,
+    unidade,
+    codigo_unidade_gerenciadora,
+    tipo,
+    quantidade_registrada,
+    quantidade_empenhada,
+    saldo_empenho,
+    data_hora_inclusao,
+    data_hora_atualizacao,
+    dt_ingest
+from versionado
+where nu_versao = 1

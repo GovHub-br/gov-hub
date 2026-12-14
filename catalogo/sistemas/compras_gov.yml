@@ -348,8 +348,8 @@ entidades:
     granularidade: uma linha por item planejado de um Plano de Contratações Anual
     dominio: pgc
     dag: pgc_detalhe_ingest_dag
-    origem_atual: compras_gov.raw_pgc_detalhe
-    chave_primaria: []
+    origem_atual: 001_bnz_compras_gov.pgc_detalhe
+    chave_primaria: [codigoUasg, numeroArtefato, anoArtefato, ordemDfd, numeroItemPncp]
     classificacao: publico
     chaves: 
       - chave: nu_cnpj
@@ -363,8 +363,8 @@ entidades:
     granularidade: uma linha por item planejado de um Plano de Contratações Anual, consultado por código de catálogo
     dominio: pgc
     dag: pgc_detalhe_catalogo_ingest_dag
-    origem_atual: compras_gov.raw_pgc_detalhe_catalogo
-    chave_primaria: []
+    origem_atual: 001_bnz_compras_gov.pgc_detalhe_catalogo
+    chave_primaria: [codigoUasg, numeroArtefato, anoArtefato, ordemDfd, numeroItemPncp]
     classificacao: publico
     chaves: 
       - chave: nu_cnpj

@@ -3,10 +3,10 @@ version: 2
 models:
   - name: contratos_por_orgao
     description: >
-      Quanto cada órgão contrata, por unidade gestora e por fornecedor: responde
-      "qual o volume de contratos de um órgão e com quem ele contrata". Construído
-      cruzando compras_gov.contratos e compras_gov.fornecedor. Granularidade:
-      herdada de compras_gov.contratos — uma linha por unidade gestora, número de contrato e fornecedor. É a base do
+      Repassa compras_gov.contratos para a publicação: seleciona todas as colunas
+      da Silver e acrescenta co_orgao, hoje nula (o motivo está na descrição da
+      coluna). Não faz junção com outro modelo nem agregação; a granularidade é a
+      mesma de compras_gov.contratos, uma linha para cada linha dela. É a base do
       dataset publicado no Superset e do relatório mensal de contratações
       (ADR-0019); o recorte por órgão de cada consumidor é aplicado na publicação,
       não aqui.
@@ -31,7 +31,7 @@ models:
             Compras.gov.br. Não é um tipo único: pode ser CNPJ (14 dígitos), CPF (11
             dígitos) ou UASG (6 dígitos, quando o fornecedor é um órgão público). Cruzar
             por nu_ni sem antes decidir o tipo é a origem mais comum de junção incorreta
-            entre compras e cadastros externos — use as pontes declaradas abaixo.
+            entre compras e cadastros externos.
             Normalizada a partir da coluna de origem 'nifornecedor'.
         meta:
           classificacao: publico
@@ -47,16 +47,6 @@ models:
         meta:
           classificacao: publico
         # sem teste not_null: coluna nula até a Gold voltar a cruzar com a UASG.
-      - name: nu_cnpj
-        description: >
-            CNPJ. Cadastro Nacional da Pessoa Jurídica, sem máscara. Chave de cruzamento
-            entre fornecedores, contratados e cadastros externos de pessoa jurídica.
-            Normalizada a partir da coluna de origem 'cnpj'. Nulo quando o fornecedor é
-            pessoa física; nesse caso o documento está em cpf.
-        meta:
-          classificacao: publico
-        # sem teste not_null: chave opcional nesta entidade — nula em parte das linhas
-        # (ver catalogo/sistemas/).
       - name: numerocontrato
         description: >
             Número do contrato na unidade gestora. Identifica o contrato dentro da

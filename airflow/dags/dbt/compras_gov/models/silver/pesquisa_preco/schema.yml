@@ -142,11 +142,17 @@ models:
           como recebidas.
         meta: {classificacao: publico}
       - name: objeto_compra
-        description: Objeto da compra, como informado pela fonte.
-        meta: {classificacao: publico}
+        description: >-
+          Objeto da compra, como informado pela fonte. Texto livre que pode conter
+          CPF: observado nos dados locais, CPF formatado em 1.038 das 1.722.335 linhas
+          desta Silver.
+        meta: {classificacao: pessoal}
       - name: descricao_detalhada_item
-        description: Descrição detalhada do item, em texto livre, como informada pela fonte.
-        meta: {classificacao: publico}
+        description: >-
+          Descrição detalhada do item, em texto livre, como informada pela fonte. Pode
+          conter CPF: observado nos dados locais, CPF formatado em 1.021 das 1.722.335
+          linhas desta Silver.
+        meta: {classificacao: pessoal}
       - name: data_atualizacao_fato
         description: >-
           Data e hora em texto ISO 8601 (AAAA-MM-DDTHH:MM:SS seguido de fração;

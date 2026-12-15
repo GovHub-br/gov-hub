@@ -192,3 +192,79 @@ models:
           Descrição do material ou serviço, como veio da fonte; a Silver não normaliza. Observado nos dados locais: até 120 caracteres.
         meta:
           classificacao: publico
+
+  - name: slv_fornecedor_pf
+    description: >-
+      Fornecedores pessoa física do Compras.gov.br (linhas sem cnpj e com cpf): a
+      versão mais recente de cada pessoa (maior dt_ingest entre as ingestões
+      presentes na Bronze), sem histórico. A pessoa é identificada por cpf e
+      nome_razao_social_fornecedor: o cpf vem mascarado na fonte e não identifica a
+      pessoa, então duas pessoas com a mesma máscara e o mesmo nome viram uma linha.
+      Observado nos dados locais (3 cargas, de 29 a 30/11/2026): 224.607 linhas de
+      pessoa física por carga e 224.606 chaves, com 1 chave de 2 linhas que só
+      diferiam nas linhas de fornecimento; a Silver mantém a de maior dt_ingest. As
+      linhas sem nenhum documento ficam só na Bronze. O nome pode mudar na fonte e
+      gerar uma chave nova; a antiga permanece enquanto a raw guardar a carga
+      antiga. Mantém as colunas da Bronze em snake_case, com os mesmos tipos, exceto
+      cnpj, as colunas de pessoa jurídica (nome fantasia, CNAE, natureza jurídica e
+      porte), que não vêm preenchidas em pessoa física (observado nos dados
+      locais), e as listas socios e linhasFornecimento, que ficam em JSON na Bronze.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: pessoal
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [cpf, nome_razao_social_fornecedor]
+    columns:
+      - name: ativo
+        description: >-
+          Indicador de fornecedor ativo, como veio da fonte. A ingestão consulta só ativo=true; a Silver não filtra. Observado nos dados locais: verdadeiro em todas as linhas de pessoa física.
+        meta:
+          classificacao: publico
+      - name: cpf
+        description: >-
+          CPF do fornecedor pessoa física, como veio da fonte, mascarado na fonte; a Silver não normaliza. Não identifica a pessoa sozinho: com nome_razao_social_fornecedor, é a chave desta Silver. Não nulo. Observado nos dados locais: todas as linhas com 6 dígitos visíveis entre asteriscos (3 antes, 2 depois).
+        meta:
+          classificacao: pessoal
+        data_tests:
+          - not_null
+      - name: nome_razao_social_fornecedor
+        description: >-
+          Nome da pessoa física, como veio da fonte; a Silver não normaliza caixa, espaço nem acento. Com cpf, é a chave desta Silver. Não nulo: a linha sem nome fica só na Bronze. Observado nos dados locais: a mesma máscara de cpf aparece com mais de um nome em parte das linhas, e esses nomes diferem por mais que caixa, espaço ou acento.
+        meta:
+          classificacao: pessoal
+        data_tests:
+          - not_null
+      - name: uf_sigla
+        description: >-
+          Sigla da UF do fornecedor, como veio da fonte; a Silver não valida. Observado nos dados locais: nula em parte das linhas.
+        meta:
+          classificacao: pessoal
+      - name: nome_municipio
+        description: >-
+          Município do fornecedor, como veio da fonte. Observado nos dados locais: nulo em parte das linhas.
+        meta:
+          classificacao: pessoal
+      - name: status_habilitacao_geral
+        description: >-
+          Situação de habilitação geral do fornecedor, como veio da fonte (texto); significado não documentado. Observado nos dados locais: Sim ou Não.
+        meta:
+          classificacao: pessoal
+      - name: email
+        description: >-
+          E-mail de contato do fornecedor, como veio da fonte; a Silver não valida nem normaliza. Observado nos dados locais: nulo em parte das linhas.
+        meta:
+          classificacao: pessoal
+      - name: telefone
+        description: >-
+          Telefone de contato do fornecedor, como veio da fonte; a Silver não normaliza. Observado nos dados locais: nulo em parte das linhas.
+        meta:
+          classificacao: pessoal
+      - name: dt_ingest
+        description: >-
+          Marca de ingestão da versão escolhida para a pessoa, como texto, como veio da Bronze.
+        meta:
+          classificacao: publico

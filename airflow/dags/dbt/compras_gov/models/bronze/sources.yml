@@ -93,16 +93,6 @@ sources:
           classificacao: pessoal
           dag_ingestao: pesquisa_preco_servico_ingest_dag
 
-      - name: pgc_agregacao
-        identifier: raw_pgc_agregacao
-        description: >
-            Dados agregados do Plano de Contratações Anual por órgão e ano, incluindo
-            quantidade total de itens e valor total estimado. Granularidade: uma linha
-            por órgão e ano do Plano de Contratações Anual.
-        meta:
-          classificacao: publico
-          dag_ingestao: pgc_agregacao_ingest_dag
-
       - name: pgc_detalhe
         identifier: raw_pgc_detalhe
         description: >
@@ -294,6 +284,16 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_material_pdm_ingest_dag
+
+      - name: pgc_agregacao
+        identifier: pgc_agregacao
+        description: >
+            Dados agregados do Plano de Contratações Anual por órgão e ano, incluindo
+            quantidade total de itens e valor total estimado. Granularidade: uma linha
+            por órgão e ano do Plano de Contratações Anual.
+        meta:
+          classificacao: publico
+          dag_ingestao: pgc_agregacao_ingest_dag
 
       - name: resultado_itens_contratacoes
         identifier: resultado_itens_contratacoes

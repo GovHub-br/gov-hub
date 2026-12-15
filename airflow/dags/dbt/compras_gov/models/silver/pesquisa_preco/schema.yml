@@ -282,8 +282,10 @@ models:
         description: >-
           Marca do item, em texto livre, como informada pela fonte. Pode ser nula.
           Observado nos dados locais: há valores vazios e só com espaços; a Silver
-          não normaliza.
-        meta: {classificacao: publico}
+          não normaliza. Pode conter CPF: CPF formatado em 3 das 7.928.197 linhas da
+          Silver calculada (a versão de maior dt_ingest de cada idItemCompra sobre a
+          Bronze local), porque esta Silver não existe no local.
+        meta: {classificacao: pessoal}
       - name: data_resultado
         description: Data do resultado em texto AAAA-MM-DD, sem conversão para tipo de data.
         meta: {classificacao: publico}
@@ -344,14 +346,20 @@ models:
           id_item_compra para o mesmo id_compra_item.
         meta: {classificacao: publico}
       - name: objeto_compra
-        description: Objeto da compra, como informado pela fonte.
-        meta: {classificacao: publico}
+        description: >-
+          Objeto da compra, como informado pela fonte. Texto livre que pode conter
+          CPF: observado nos dados locais, CPF formatado em 3 das 7.928.197 linhas da
+          Silver calculada (a versão de maior dt_ingest de cada idItemCompra sobre a
+          Bronze local), porque esta Silver não existe no local.
+        meta: {classificacao: pessoal}
       - name: descricao_detalhada_item
         description: >-
           Descrição detalhada do item, em texto livre, como informada pela fonte.
           Observado nos dados locais: vazia em parte das linhas; a Silver não
-          normaliza.
-        meta: {classificacao: publico}
+          normaliza. Pode conter CPF: CPF formatado em 2 das 7.928.197 linhas da
+          Silver calculada (a versão de maior dt_ingest de cada idItemCompra sobre a
+          Bronze local), porque esta Silver não existe no local.
+        meta: {classificacao: pessoal}
       - name: data_atualizacao_fato
         description: >-
           Data e hora em texto ISO 8601 (AAAA-MM-DDTHH:MM:SS, com ou sem fração;

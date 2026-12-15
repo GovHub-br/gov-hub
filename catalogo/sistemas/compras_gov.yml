@@ -48,16 +48,16 @@ entidades:
 
   fornecedor:
     descricao: >-
-      Fornecedores ativos no Compras.gov.br. O cadastro já identifica cada
-      fornecedor pelo documento, em duas colunas distintas — CNPJ para pessoa
-      jurídica, CPF para pessoa física. Não existe aqui uma coluna única de
-      número de inscrição (nu_ni): esta entidade expõe as chaves finais
-      diretamente, sem precisar das pontes de nu_ni.
-    granularidade: um registro por fornecedor ativo, identificado por CNPJ ou CPF
+      Fornecedores do Compras.gov.br, consultados com ativo=true. O documento vem
+      em duas colunas — cnpj para pessoa jurídica, cpf (mascarado na fonte) para
+      pessoa física —, e há linhas sem nenhum dos dois. Não existe coluna única de
+      número de inscrição (nu_ni). A Silver slv_fornecedor só tem pessoa jurídica,
+      uma linha por cnpj.
+    granularidade: uma linha por fornecedor retornado pela API em cada ingestão
     dominio: fornecedores
     dag: fornecedor_ingest_dag
-    origem_atual: compras_gov.raw_fornecedor
-    chave_primaria: [cnpj, cpf]
+    origem_atual: 001_bnz_compras_gov.fornecedor
+    chave_primaria: [cnpj]
     classificacao: pessoal
     chaves:
       - chave: nu_cnpj
@@ -65,16 +65,8 @@ entidades:
         verificado: true
         opcional: true
         observacao: >-
-          Nulo quando o fornecedor é pessoa física; nesse caso o documento está
-          em cpf.
-      - chave: nu_cpf
-        coluna: cpf
-        verificado: true
-        opcional: true
-        observacao: >-
-          Preenchido apenas para fornecedor pessoa física — dado pessoal sob a
-          LGPD, ainda que a origem seja pública (ADR-0013). Nulo para pessoa
-          jurídica.
+          Nulo quando o fornecedor é pessoa física ou não tem documento. A Silver
+          slv_fornecedor ainda não materializa nu_cnpj.
 
   contratos:
     descricao: >-

@@ -48,3 +48,6 @@ models:
         +tags: ["duckdb"]
       fornecedores:
         +tags: ["duckdb"]
+      contratacoes:
+        slv_contratacoes:
+          +tags: ["duckdb"]

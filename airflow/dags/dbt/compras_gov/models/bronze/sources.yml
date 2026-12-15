@@ -56,15 +56,6 @@ sources:
           classificacao: publico
           dag_ingestao: arp_detalhes_ingest_dag
 
-      - name: contratacoes
-        identifier: raw_contratacoes
-        description: >
-            Contratações publicadas sob a Lei 14.133, via integração com o PNCP.
-            Granularidade: uma linha por compra.
-        meta:
-          classificacao: publico
-          dag_ingestao: contratacoes_ingest_dag
-
       - name: contratos
         identifier: raw_contratos
         description: >
@@ -200,6 +191,15 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_servico_hierarquia_ingest_dag
+
+      - name: contratacoes
+        identifier: contratacoes
+        description: >
+            Contratações publicadas sob a Lei 14.133, via integração com o PNCP.
+            Granularidade: uma linha por contratação no PNCP.
+        meta:
+          classificacao: pessoal
+          dag_ingestao: contratacoes_ingest_dag
 
       - name: divisao_servico
         identifier: divisao_servico

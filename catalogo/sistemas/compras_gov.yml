@@ -130,12 +130,12 @@ entidades:
     descricao: >-
       Resultados dos itens das contratações publicadas sob a Lei 14.133,
       incluindo fornecedores, quantidades e valores apresentados.
-    granularidade: uma linha por resultado de item de contratação
+    granularidade: uma linha por resultado de item da contratação no PNCP
     dominio: contratacoes
     dag: resultado_itens_contratacoes_ingest_dag
-    origem_atual: compras_gov.raw_resultado_itens_contratacoes
-    chave_primaria: [idcompraitem, sequencialresultado]
-    classificacao: publico
+    origem_atual: 001_bnz_compras_gov.resultado_itens_contratacoes
+    chave_primaria: [idCompraItem, sequencialResultado]
+    classificacao: pessoal
     chaves: []
 
   natureza_despesa_material:

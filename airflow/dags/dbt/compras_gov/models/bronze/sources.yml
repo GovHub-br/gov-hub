@@ -19,43 +19,6 @@ sources:
       sistema_origem: compras_gov
       camada: bronze
     tables:
-      - name: arp_adesoes_item
-        identifier: raw_arp_adesoes_item
-        description: >
-            Adesões vinculadas aos itens das Atas de Registro de Preço. Granularidade:
-            uma linha por adesão vinculada a um item de ata.
-        meta:
-          classificacao: publico
-          dag_ingestao: arp_detalhes_ingest_dag
-
-      - name: arp_empenhos_saldo
-        identifier: raw_arp_empenhos_saldo
-        description: >
-            Empenhos e saldos vinculados às Atas de Registro de Preço. Granularidade:
-            uma linha por empenho e saldo de uma ata.
-        meta:
-          classificacao: publico
-          dag_ingestao: arp_detalhes_ingest_dag
-
-      - name: arp_item
-        identifier: raw_arp_item
-        description: >
-            Itens associados às Atas de Registro de Preço do Compras.gov.br.
-            Granularidade: uma linha por item, fornecedor, ata, unidade gerenciadora e
-            compra.
-        meta:
-          classificacao: publico
-          dag_ingestao: arp_item_ingest_dag
-
-      - name: arp_unidades_item
-        identifier: raw_arp_unidades_item
-        description: >
-            Unidades vinculadas aos itens das Atas de Registro de Preço. Granularidade:
-            uma linha por unidade vinculada a um item de ata.
-        meta:
-          classificacao: publico
-          dag_ingestao: arp_detalhes_ingest_dag
-
       - name: contratos
         identifier: raw_contratos
         description: >
@@ -109,11 +72,59 @@ sources:
       - name: arp
         identifier: arp
         description: >
-            Atas de Registro de Preço consultadas no módulo ARP do Compras.gov.br.
+            Atas de Registro de Preço consultadas no módulo ARP do Compras.gov.br. A
+            fonte guarda o histórico de lançamentos: cada exclusão e reinclusão é uma
+            linha nova, e a antiga fica com ataExcluido = true, na mesma resposta da
+            API. A Silver slv_arp escolhe uma linha por chave (ver o schema.yml dela).
             Granularidade: uma linha por ata de registro de preço e compra.
         meta:
           classificacao: publico
           dag_ingestao: arp_ingest_dag
+
+      - name: arp_adesoes_item
+        identifier: arp_adesoes_item
+        description: >
+            Adesões vinculadas aos itens das Atas de Registro de Preço. Cada linha é uma
+            adesão: a mesma unidade não participante pode aderir ao mesmo item em datas
+            diferentes. Granularidade: uma linha por adesão de uma unidade não
+            participante a um item de ata.
+        meta:
+          classificacao: publico
+          dag_ingestao: arp_detalhes_ingest_dag
+
+      - name: arp_empenhos_saldo
+        identifier: arp_empenhos_saldo
+        description: >
+            Empenhos e saldos vinculados às Atas de Registro de Preço, por item e
+            unidade. A coluna unidade vem como "160362 - NOME" (código da UASG e nome no
+            mesmo texto): extrair o código antes de normalizá-lo para cruzar com a UASG.
+            Granularidade: uma linha por item de ata e unidade.
+        meta:
+          classificacao: publico
+          dag_ingestao: arp_detalhes_ingest_dag
+
+      - name: arp_item
+        identifier: arp_item
+        description: >
+            Itens associados às Atas de Registro de Preço do Compras.gov.br. Como na
+            ata, exclusões e reinclusões viram linhas novas, com itemExcluido = true na
+            antiga. Granularidade: uma linha por item, fornecedor, ata, unidade
+            gerenciadora e compra.
+        meta:
+          classificacao: publico
+          dag_ingestao: arp_item_ingest_dag
+
+      - name: arp_unidades_item
+        identifier: arp_unidades_item
+        description: >
+            Unidades vinculadas aos itens das Atas de Registro de Preço. Não há chave
+            natural: a API devolve, para o mesmo item, linhas da mesma unidade que só
+            diferem em quantidadeRegistrada, e linhas inteiramente iguais.
+            Granularidade: uma linha por unidade vinculada a um item de ata, como a API
+            devolve.
+        meta:
+          classificacao: publico
+          dag_ingestao: arp_detalhes_ingest_dag
 
       - name: caracteristicas_material
         identifier: caracteristicas_material

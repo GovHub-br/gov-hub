@@ -263,12 +263,32 @@ def arp_detalhes_dag() -> None:
         total = sum(r["empenhos"] for r in results)
         logging.info("ARP detalhes empenhos: total=%s", total)
 
+    @task(
+        outlets=[
+            asset_raw(SISTEMA, "arp_unidades_item"),
+            asset_raw(SISTEMA, "arp_adesoes_item"),
+            asset_raw(SISTEMA, "arp_empenhos_saldo"),
+        ]
+    )
+    def avisar_transformacao() -> None:
+        """Avisa a duckdb_<orgao>_transform_dag que a raw das detalhes está completa.
+
+        Uma task só, depois das duas validações, e não `outlets` em cada
+        `validate_*`: os ramos de itens e de empenhos rodam em paralelo, e a
+        emissão num deles deixaria as tasks do outro fora da cadeia, podendo
+        avisar a transformação com lotes ainda por gravar. O custo é que
+        unidades e adesões só avisam quando os empenhos também terminaram. Se
+        uma validação falhar, nada é emitido.
+        """
+
     intervalo = get_intervalo()
     blocos_itens = get_blocos_itens(intervalo)
     blocos_atas = get_blocos_atas(intervalo)
 
-    validate_itens(fetch_unidades_adesoes.expand(bloco=blocos_itens))
-    validate_empenhos(fetch_empenhos.expand(bloco=blocos_atas))
+    [
+        validate_itens(fetch_unidades_adesoes.expand(bloco=blocos_itens)),
+        validate_empenhos(fetch_empenhos.expand(bloco=blocos_atas)),
+    ] >> avisar_transformacao()
 
 
 arp_detalhes_dag()

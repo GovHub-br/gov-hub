@@ -21,7 +21,6 @@ datasets:
   colunas:
   - co_orgao
   - co_uasg
-  - nu_ni
   - numerocontrato
   - dt_ingest
 papeis:

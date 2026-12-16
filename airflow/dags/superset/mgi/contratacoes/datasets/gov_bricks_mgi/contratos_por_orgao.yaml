@@ -12,7 +12,7 @@ description: >-
   pertence. Sem colunas de identificação de pessoa física.
 main_dttm_col: dt_ingest
 sql: |
-  select co_orgao, co_uasg, nu_ni, numerocontrato, dt_ingest
+  select co_orgao, co_uasg, numerocontrato, dt_ingest
   from "003_gld_contratacoes".contratos_por_orgao
 params: null
 template_params: null
@@ -56,17 +56,6 @@ columns:
     filterable: true
     expression: null
     description: Código da unidade gestora que executa o contrato.
-    python_date_format: null
-    extra: null
-  - column_name: nu_ni
-    verbose_name: Fornecedor (NI)
-    type: TEXT
-    is_dttm: false
-    is_active: true
-    groupby: true
-    filterable: true
-    expression: null
-    description: Número de inscrição do fornecedor contratado.
     python_date_format: null
     extra: null
   - column_name: numerocontrato

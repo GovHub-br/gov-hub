@@ -28,9 +28,8 @@ dashboards:
   contratacoes:
     titulo: Contratações por órgão
     descricao: >-
-      Volume de contratos por órgão e unidade gestora, e concentração por
-      fornecedor. Responde "quanto e com quem cada órgão contrata", com o
-      recorte de linhas do próprio instituto.
+      Volume de contratos por órgão e unidade gestora. Responde "quanto cada
+      órgão contrata", com o recorte de linhas do próprio instituto.
     bundle: contratacoes
     nivel: publico
     datasets: [contratos_por_orgao]

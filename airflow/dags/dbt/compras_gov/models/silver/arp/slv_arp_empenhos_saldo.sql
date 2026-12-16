@@ -19,9 +19,10 @@ with
             "quantidadeRegistrada" as quantidade_registrada,
             "quantidadeEmpenhada" as quantidade_empenhada,
             "saldoEmpenho" as saldo_empenho,
-            -- Sempre nula na raw, o Parquet a tipa como inteiro. Texto, como a
-            -- data_hora_inclusao das outras entidades da ARP, até o ADR-0016 tipar na
-            -- origem.
+            -- Quase sempre nula: sem nenhum arquivo preenchido, o Parquet a tipa como
+            -- inteiro; com um, o DuckDB a lê como texto. O cast fixa texto nos dois
+            -- casos, como a data_hora_inclusao das outras entidades da ARP, até o
+            -- ADR-0016 tipar na origem.
             cast("dataHoraInclusao" as varchar) as data_hora_inclusao,
             "dataHoraAtualizacao" as data_hora_atualizacao,
             dt_ingest

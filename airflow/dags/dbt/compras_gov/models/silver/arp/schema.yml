@@ -314,8 +314,9 @@ models:
         meta: {classificacao: publico}
       - name: unidade
         description: >-
-          Código da UASG cujo empenho e saldo a linha descreve, como veio da fonte.
-          Parte da chave.
+          UASG cujo empenho e saldo a linha descreve, como veio da fonte: código e
+          nome no mesmo texto (ex. "160362 - 3 BATALHAO LOGISTICO"). Parte da
+          chave. Para cruzar com a UASG, extrair o código antes de normalizá-lo.
         meta: {classificacao: publico}
       - name: codigo_unidade_gerenciadora
         description: Código da UASG gerenciadora como copiado pela ingestão. Para cruzar, use co_uasg.
@@ -334,8 +335,10 @@ models:
         meta: {classificacao: publico}
       - name: data_hora_inclusao
         description: >-
-          Data e hora da inclusão. Sempre nula na raw, que por isso a tipa como
-          inteiro; convertida para texto, como nas outras entidades da ARP.
+          Data e hora da inclusão, em texto ISO 8601 quando preenchida. Quase
+          sempre nula; quando nenhum arquivo lido a traz preenchida, o Parquet a
+          tipa como inteiro. Convertida para texto, como nas outras entidades da
+          ARP.
         meta: {classificacao: publico}
       - name: data_hora_atualizacao
         description: Data e hora da última atualização, em texto ISO 8601.

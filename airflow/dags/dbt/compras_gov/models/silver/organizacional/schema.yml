@@ -26,6 +26,16 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: nu_cnpj
+        description: >-
+          CNPJ do órgão normalizado a partir de cnpjCpfOrgao: só dígitos, com zeros à
+          esquerda até 14 posições, que a fonte perde em alguns órgãos. Chave conformada
+          para cruzar com outros sistemas, mas não é única: vários órgãos dividem o mesmo
+          CNPJ (a Presidência e fundos vinculados, o Senado e o fundo do Senado), então
+          um join por ela pode devolver mais de um órgão. Vale 00000000000000 quando a
+          fonte informa "0", sem documento.
+        meta:
+          classificacao: publico
       - name: codigo_orgao
         description: >-
           Código do órgão como informado pela fonte (codigoOrgao), inteiro e sem
@@ -45,7 +55,7 @@ models:
       - name: cnpj_cpf_orgao
         description: >-
           CNPJ do órgão, como texto só com dígitos. A fonte perde os zeros à esquerda
-          e usa "0" quando não há documento.
+          e usa "0" quando não há documento. Para cruzar, use nu_cnpj.
         meta:
           classificacao: publico
       - name: codigo_orgao_vinculado

@@ -28,6 +28,16 @@ entidades:
       - chave: co_orgao
         coluna: codigoorgao
         verificado: true
+      - chave: nu_cnpj
+        coluna: cnpjcpforgao
+        verificado: true
+        opcional: true
+        observacao: >-
+          Não identifica o órgão: vários órgãos dividem o mesmo CNPJ (a
+          Presidência e fundos vinculados, o Senado e o fundo do Senado). Cruzar
+          por nu_cnpj pode devolver mais de um órgão. A fonte perde os zeros à
+          esquerda, que a normalização devolve, e usa "0" quando não há
+          documento, que vira 00000000000000.
 
   uasg:
     descricao: >-

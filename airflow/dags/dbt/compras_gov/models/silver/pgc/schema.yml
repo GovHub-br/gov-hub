@@ -29,8 +29,7 @@ models:
           - relationships:
               arguments:
                 to: ref('slv_orgao')
-                # A fonte do órgão perde os zeros à esquerda do CNPJ.
-                field: lpad(cnpj_cpf_orgao, 14, '0')
+                field: nu_cnpj
               config:
                 severity: warn
       - name: orgao
@@ -104,8 +103,7 @@ models:
           - relationships:
               arguments:
                 to: ref('slv_orgao')
-                # A fonte do órgão perde os zeros à esquerda do CNPJ.
-                field: lpad(cnpj_cpf_orgao, 14, '0')
+                field: nu_cnpj
               config:
                 severity: warn
       - name: codigo_uasg

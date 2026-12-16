@@ -316,7 +316,15 @@ models:
         description: >-
           UASG cujo empenho e saldo a linha descreve, como veio da fonte: código e
           nome no mesmo texto (ex. "160362 - 3 BATALHAO LOGISTICO"). Parte da
-          chave. Para cruzar com a UASG, extrair o código antes de normalizá-lo.
+          chave. Para cruzar com a UASG, use co_uasg_unidade.
+        meta: {classificacao: publico}
+      - name: co_uasg_unidade
+        description: >-
+          Código da UASG cujo empenho a linha descreve, extraído de unidade e
+          normalizado como co_uasg: só dígitos, 6 posições (ADR-0017). Nula quando
+          unidade não segue o formato "6 dígitos - nome". Não está no catálogo, que
+          só mapeia uma coluna por chave em cada entidade; a co_uasg desta tabela é
+          a gerenciadora da ata.
         meta: {classificacao: publico}
       - name: codigo_unidade_gerenciadora
         description: Código da UASG gerenciadora como copiado pela ingestão. Para cruzar, use co_uasg.

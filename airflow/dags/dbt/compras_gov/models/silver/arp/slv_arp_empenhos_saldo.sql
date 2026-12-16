@@ -3,10 +3,23 @@
 -- Silver tratada: uma linha por (numero_ata_registro_preco, co_uasg, numero_item,
 -- unidade), a da ingestão mais recente. A chave natural é limpa (nenhuma repetição
 -- dentro de uma mesma ingestão), então dt_ingest basta para desempatar. As colunas da
--- Bronze seguem com os mesmos tipos, só renomeadas para snake_case, mais a chave
--- conformada co_uasg da UASG gerenciadora (ADR-0017).
+-- Bronze seguem com os mesmos tipos, só renomeadas para snake_case, mais duas chaves
+-- conformadas de UASG (ADR-0017): co_uasg, a gerenciadora da ata, e co_uasg_unidade, a
+-- unidade cujo empenho a linha descreve.
+--
+-- co_uasg_unidade fica fora do catálogo, que mapeia uma coluna por chave em cada
+-- entidade, e a co_uasg já é a gerenciadora. unidade vem como "160362 - NOME": o
+-- código é extraído ANTES de normalizar, porque a chave_conformada guarda todos os
+-- dígitos do texto ("160362 - 3 BATALHAO" viraria 1603623, sem erro). Fora do formato
+-- "6 dígitos - nome" a extração devolve nulo, para uma mudança na API aparecer como
+-- chave ausente e não como chave errada.
 with
     bronze as (select * from {{ ref("arp_empenhos_saldo") }}),
+
+    extraido as (
+        select bronze.*, nullif(regexp_replace("unidade", '^([0-9]{6}) - .*$', '\1'), "unidade") as codigo_unidade
+        from bronze
+    ),
 
     conformado as (
         select
@@ -14,6 +27,7 @@ with
             {{ gov_bricks.chave_conformada("co_uasg", '"codigoUnidadeGerenciadora"') }} as co_uasg,
             "numeroItem" as numero_item,
             "unidade" as unidade,
+            {{ gov_bricks.chave_conformada("co_uasg", "codigo_unidade") }} as co_uasg_unidade,
             "codigoUnidadeGerenciadora" as codigo_unidade_gerenciadora,
             "tipo" as tipo,
             "quantidadeRegistrada" as quantidade_registrada,
@@ -26,7 +40,7 @@ with
             cast("dataHoraInclusao" as varchar) as data_hora_inclusao,
             "dataHoraAtualizacao" as data_hora_atualizacao,
             dt_ingest
-        from bronze
+        from extraido
     ),
 
     versionado as (
@@ -50,6 +64,7 @@ select
     co_uasg,
     numero_item,
     unidade,
+    co_uasg_unidade,
     codigo_unidade_gerenciadora,
     tipo,
     quantidade_registrada,

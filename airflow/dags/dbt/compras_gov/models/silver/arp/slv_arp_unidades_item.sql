@@ -36,8 +36,9 @@ with
             "aceitaAdesao" as aceita_adesao,
             "dataHoraInclusao" as data_hora_inclusao,
             "dataHoraAtualizacao" as data_hora_atualizacao,
-            -- Sempre nula na raw, o Parquet a tipa como inteiro. Texto, como a
-            -- data_hora_exclusao da ata e do item, até o ADR-0016 tipar na origem.
+            -- Nula na raw local: sem nenhum arquivo preenchido, o Parquet a tipa como
+            -- inteiro; com um, o DuckDB a lê como texto. O cast fixa texto nos dois
+            -- casos, como a data_hora_exclusao da ata e do item, até o ADR-0016.
             cast("dataHoraExclusao" as varchar) as data_hora_exclusao,
             dt_ingest
         from bronze

@@ -434,8 +434,10 @@ models:
         meta: {classificacao: publico}
       - name: data_hora_exclusao
         description: >-
-          Data e hora da exclusão. Sempre nula na raw, que por isso a tipa como
-          inteiro; convertida para texto, como nas outras entidades da ARP.
+          Data e hora da exclusão, em texto ISO 8601 quando preenchida. Nula em
+          toda a raw local (dezembro de 2026); quando nenhum arquivo lido a traz
+          preenchida, o Parquet a tipa como inteiro. Convertida para texto, como
+          nas outras entidades da ARP.
         meta: {classificacao: publico}
       - name: qt_linhas_iguais_na_ingestao
         description: >-

@@ -503,7 +503,10 @@ Cada item abaixo já quebrou algo. Os comentários no código explicam mais.
   troca a tabela com `__dbt_tmp` → `rename` → `drop <backup> cascade`: quem lê
   durante a troca não vê tabela ausente, mas o `cascade` apaga toda view
   criada à mão (ou pelo Superset) sobre a tabela antiga, a cada execução.
-  Quem precisa de uma visão sobre a Bronze declara um modelo dbt.
+  Isso vale para a tabela no PostgreSQL anexado, que é onde as Bronzes ficam:
+  num arquivo DuckDB a view sobrevive ao `cascade`, então quem reproduzir só no
+  DuckDB vai achar que a regra é falsa. Quem precisa de uma visão sobre a
+  Bronze declara um modelo dbt.
 - No `prod_duckdb`, não declare `database` no profile: o dbt-duckdb o deriva
   do `path` e recusa os dois divergindo. As DAGs usam
   `DUCKDB_GOVHUB_PATH=:memory:`, porque um arquivo teria lock de escrita

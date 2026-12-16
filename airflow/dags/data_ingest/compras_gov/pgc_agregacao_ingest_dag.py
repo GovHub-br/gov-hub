@@ -59,6 +59,14 @@ def pgc_agregacao_dag() -> None:
         if not codigos:
             raise RuntimeError("Nenhum CNPJ de órgão foi encontrado na entidade 'orgao'.")
 
+        # A fonte de órgãos perde os zeros à esquerda de alguns CNPJs
+        # (508903000188 em vez de 00508903000188) e usa "0" quando não há
+        # documento. A API faz match exato na string: o CNPJ truncado volta
+        # vazio sem erro, porque 0 registros == 0 api_total passa na validação.
+        # Completar para 14 dígitos recupera órgãos como ANP e ANA (#129); o set
+        # tira a duplicata quando a raw tem as duas formas do mesmo CNPJ.
+        codigos = sorted({c.zfill(14) for c in codigos if c and c.strip("0")})
+
         codigos = limit_local(codigos, "INGEST_MAX_ORGAOS", "órgãos")
         blocos = chunked(codigos, BLOCK_SIZE)
         logging.info(

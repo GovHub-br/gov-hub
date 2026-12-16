@@ -35,6 +35,17 @@ models:
           codigoUnidadeGerenciadora: só dígitos, com zeros à esquerda até 6
           posições (ADR-0017). Use para cruzar com a slv_uasg.
         meta: {classificacao: publico}
+        data_tests:
+          # Em warn, como na slv_uasg: há UASG gerenciadora de ata ausente do
+          # cadastro de UASGs ativas, e a Silver reflete a fonte em vez de
+          # descartar a ata. O teste lista as órfãs no log da task sem derrubar
+          # a DAG.
+          - relationships:
+              arguments:
+                to: ref('slv_uasg')
+                field: co_uasg
+              config:
+                severity: warn
       - name: co_orgao
         description: >-
           Código do órgão, normalizado a partir de codigoOrgao: só dígitos, com

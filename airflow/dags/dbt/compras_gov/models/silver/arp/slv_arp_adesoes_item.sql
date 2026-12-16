@@ -5,9 +5,24 @@
 -- recente. A data entra na chave porque a mesma unidade adere ao mesmo item em datas e
 -- quantidades diferentes; ela pode ser nula, e essas linhas ficam (o row_number
 -- agrupa as datas nulas juntas). As colunas da Bronze seguem com os mesmos tipos, só
--- renomeadas para snake_case, mais a chave conformada co_uasg (ADR-0017).
+-- renomeadas para snake_case, mais duas chaves conformadas de UASG (ADR-0017): co_uasg,
+-- a gerenciadora da ata, e co_uasg_unidade, a unidade que aderiu.
+--
+-- co_uasg_unidade fica fora do catálogo, que mapeia uma coluna por chave em cada
+-- entidade. unidadeNaoParticipante vem como "156059 - NOME": o código é extraído ANTES
+-- de normalizar, porque a chave_conformada guarda todos os dígitos do texto, inclusive
+-- os do nome. Fora do formato "6 dígitos - nome" a extração devolve nulo.
 with
     bronze as (select * from {{ ref("arp_adesoes_item") }}),
+
+    extraido as (
+        select
+            bronze.*,
+            nullif(
+                regexp_replace("unidadeNaoParticipante", '^([0-9]{6}) - .*$', '\1'), "unidadeNaoParticipante"
+            ) as codigo_unidade
+        from bronze
+    ),
 
     conformado as (
         select
@@ -15,13 +30,14 @@ with
             {{ gov_bricks.chave_conformada("co_uasg", '"codigoUnidadeGerenciadora"') }} as co_uasg,
             "numeroItem" as numero_item,
             "unidadeNaoParticipante" as unidade_nao_participante,
+            {{ gov_bricks.chave_conformada("co_uasg", "codigo_unidade") }} as co_uasg_unidade,
             "dataAprovacaoAnalise" as data_aprovacao_analise,
             "codigoUnidadeGerenciadora" as codigo_unidade_gerenciadora,
             "numeroAta" as numero_ata,
             "unidadeGerenciadora" as unidade_gerenciadora,
             "quantidadeAprovadaAdesao" as quantidade_aprovada_adesao,
             dt_ingest
-        from bronze
+        from extraido
     ),
 
     versionado as (
@@ -47,6 +63,7 @@ select
     co_uasg,
     numero_item,
     unidade_nao_participante,
+    co_uasg_unidade,
     data_aprovacao_analise,
     codigo_unidade_gerenciadora,
     numero_ata,

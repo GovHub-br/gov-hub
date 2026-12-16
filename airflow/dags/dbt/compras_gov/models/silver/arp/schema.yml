@@ -486,7 +486,15 @@ models:
       - name: unidade_nao_participante
         description: >-
           Unidade que aderiu, no formato "156059 - NOME" (código da UASG e nome no
-          mesmo texto). Parte da chave.
+          mesmo texto). Parte da chave. Para cruzar com a UASG, use co_uasg_unidade.
+        meta: {classificacao: publico}
+      - name: co_uasg_unidade
+        description: >-
+          Código da UASG que aderiu, extraído de unidade_nao_participante e
+          normalizado como co_uasg: só dígitos, 6 posições (ADR-0017). Nula quando o
+          texto não segue o formato "6 dígitos - nome". Não está no catálogo, que só
+          mapeia uma coluna por chave em cada entidade; a co_uasg desta tabela é a
+          gerenciadora da ata.
         meta: {classificacao: publico}
       - name: data_aprovacao_analise
         description: >-

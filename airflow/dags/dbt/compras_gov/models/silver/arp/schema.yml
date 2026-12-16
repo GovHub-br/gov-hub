@@ -3,8 +3,15 @@ version: 2
 models:
   - name: slv_arp
     description: >-
-      Atas de registro de preços: mesmas linhas e valores da Bronze, com os
-      nomes das colunas em snake_case.
+      Atas de registro de preços, uma linha por (numero_ata_registro_preco,
+      id_compra). A Bronze acumula uma linha por ingestão, e a API devolve na
+      mesma resposta vários lançamentos da mesma ata: cada exclusão e reinclusão
+      é uma linha nova, e a antiga fica com ata_excluido. A linha escolhida é a da
+      ingestão mais recente, a viva antes da excluída e, entre essas, a de
+      data_hora_inclusao mais recente. Atas que só têm lançamentos excluídos
+      continuam aqui, com ata_excluido verdadeiro: a Gold decide se as descarta.
+      Até dezembro de 2026 esta tabela era uma cópia da Bronze (uma linha por
+      ingestão).
     meta:
       owner: "@GovHub-br/oss"
       sistema_origem: compras_gov
@@ -12,7 +19,39 @@ models:
       classificacao: publico
     columns:
       - name: numero_ata_registro_preco
-        description: Número da ata de registro de preço informado pela fonte.
+        description: >-
+          Número da ata de registro de preço informado pela fonte (ex.
+          "00005/2024"). Parte da chave desta Silver.
+        meta: {classificacao: publico}
+      - name: id_compra
+        description: >-
+          Identificador da compra associado à ata, sem normalização. Parte da
+          chave desta Silver. Não há chave conformada para a compra enquanto as
+          contratações não a expuserem.
+        meta: {classificacao: publico}
+      - name: co_uasg
+        description: >-
+          Código da UASG gerenciadora, normalizado a partir de
+          codigoUnidadeGerenciadora: só dígitos, com zeros à esquerda até 6
+          posições (ADR-0017). Use para cruzar com a slv_uasg.
+        meta: {classificacao: publico}
+        data_tests:
+          # Em warn, como na slv_uasg: há UASG gerenciadora de ata ausente do
+          # cadastro de UASGs ativas, e a Silver reflete a fonte em vez de
+          # descartar a ata. O teste lista as órfãs no log da task sem derrubar
+          # a DAG.
+          - relationships:
+              arguments:
+                to: ref('slv_uasg')
+                field: co_uasg
+              config:
+                severity: warn
+      - name: co_orgao
+        description: >-
+          Código do órgão, normalizado a partir de codigoOrgao: só dígitos, com
+          zeros à esquerda até 5 posições (ADR-0017). Use para cruzar com a
+          slv_orgao; há órgãos da ata ausentes do cadastro. Nula quando a fonte
+          não informa o órgão (355 atas nos dados locais, dezembro de 2026).
         meta: {classificacao: publico}
       - name: codigo_unidade_gerenciadora
         description: Código da unidade responsável por gerenciar a ata, sem normalização.
@@ -21,7 +60,9 @@ models:
         description: Nome da unidade responsável por gerenciar a ata.
         meta: {classificacao: publico}
       - name: codigo_orgao
-        description: Código do órgão associado à ata na fonte.
+        description: >-
+          Código do órgão associado à ata na fonte, inteiro e sem os zeros à
+          esquerda. Para cruzar, use co_orgao.
         meta: {classificacao: publico}
       - name: nome_orgao
         description: Nome do órgão associado à ata na fonte.
@@ -66,16 +107,23 @@ models:
         description: Quantidade de itens da ata informada pela fonte.
         meta: {classificacao: publico}
       - name: data_hora_atualizacao
-        description: Data e hora da atualização na origem, preservadas como recebidas.
+        description: >-
+          Data e hora da última atualização na origem, em texto ISO 8601. Na
+          linha excluída é a data da exclusão.
         meta: {classificacao: publico}
       - name: data_hora_inclusao
-        description: Data e hora da inclusão na origem, preservadas como recebidas.
+        description: >-
+          Data e hora da inclusão do lançamento na origem, em texto ISO 8601.
+          Desempata os lançamentos vivos de uma mesma ata.
         meta: {classificacao: publico}
       - name: data_hora_exclusao
         description: Data e hora da exclusão na origem, quando informadas.
         meta: {classificacao: publico}
       - name: ata_excluido
-        description: Indicador de exclusão da ata; registros excluídos não são filtrados.
+        description: >-
+          Indica que o lançamento escolhido foi excluído na fonte. Só é
+          verdadeiro quando a ata não tem nenhum lançamento vivo na ingestão
+          mais recente; a Silver não filtra essas atas.
         meta: {classificacao: publico}
       - name: numero_controle_pncp_ata
         description: Identificador de controle da ata no PNCP.
@@ -83,8 +131,13 @@ models:
       - name: numero_controle_pncp_compra
         description: Identificador de controle da compra no PNCP.
         meta: {classificacao: publico}
-      - name: id_compra
-        description: Identificador da compra associado à ata, sem normalização.
+      - name: qt_linhas_vivas_na_ingestao
+        description: >-
+          Quantas linhas vivas (não excluídas) a chave tinha na ingestão
+          escolhida. Documenta um problema da API: valor maior que 1 significa que
+          a fonte devolveu dois lançamentos vivos da mesma ata e a escolha, pelo
+          data_hora_inclusao mais recente, é ambígua. Zero quando a ata só tem
+          lançamentos excluídos.
         meta: {classificacao: publico}
       - name: dt_ingest
         description: Marca de ingestão da raw preservada pela Bronze, sem conversão de tipo.

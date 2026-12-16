@@ -132,8 +132,11 @@ models:
 
       - name: dataHoraExclusao
         description: >-
-          Data e hora da exclusão. Sempre nula na raw, por isso o Parquet a tipa
-          como inteiro; a Silver converte para texto, como nas outras entidades.
+          Data e hora da exclusão, em texto ISO 8601 quando preenchida. Nula em
+          todas as 23.288 linhas da raw local (dezembro de 2026): quando nenhum
+          arquivo lido a traz preenchida, o Parquet a tipa como inteiro, e basta
+          um arquivo preenchido para o DuckDB lê-la como texto. A Silver converte
+          para texto nos dois casos.
         meta:
           classificacao: publico
 
@@ -213,7 +216,11 @@ models:
           classificacao: publico
 
       - name: unidade
-        description: Código da UASG cujo empenho e saldo a linha descreve.
+        description: >-
+          UASG cujo empenho e saldo a linha descreve, no formato "160362 - 3
+          BATALHAO LOGISTICO": código e nome no mesmo texto (todas as 20.952
+          linhas da raw local, dezembro de 2026). Para cruzar com a UASG, extrair
+          o código antes de normalizá-lo.
         meta:
           classificacao: publico
 
@@ -224,8 +231,12 @@ models:
 
       - name: dataHoraInclusao
         description: >-
-          Data e hora da inclusão. Sempre nula na raw, por isso o Parquet a tipa
-          como inteiro; a Silver converte para texto, como nas outras entidades.
+          Data e hora da inclusão, em texto ISO 8601 quando preenchida. Quase
+          sempre nula: na raw local (dezembro de 2026), em todas as 20.952 linhas,
+          mas há linhas preenchidas em outras ingestões (2024). Quando nenhum
+          arquivo lido a traz preenchida, o Parquet a tipa como inteiro; basta um
+          arquivo preenchido para o DuckDB lê-la como texto. A Silver converte
+          para texto nos dois casos.
         meta:
           classificacao: publico
 

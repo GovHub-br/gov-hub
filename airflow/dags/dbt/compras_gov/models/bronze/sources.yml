@@ -96,7 +96,9 @@ sources:
         identifier: arp_empenhos_saldo
         description: >
             Empenhos e saldos vinculados às Atas de Registro de Preço, por item e
-            unidade. Granularidade: uma linha por item de ata e unidade.
+            unidade. A coluna unidade vem como "160362 - NOME" (código da UASG e nome no
+            mesmo texto): extrair o código antes de normalizá-lo para cruzar com a UASG.
+            Granularidade: uma linha por item de ata e unidade.
         meta:
           classificacao: publico
           dag_ingestao: arp_detalhes_ingest_dag

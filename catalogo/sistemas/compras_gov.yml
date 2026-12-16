@@ -409,15 +409,15 @@ entidades:
         coluna: codigoUnidadeGerenciadora
         verificado: true
         observacao: >-
-          Código da UASG gerenciadora, sempre com 6 dígitos: 1.156 das 1.157 UGs
-          da raw local estavam na Bronze da UASG (dezembro de 2026).
+          Código da UASG gerenciadora, sempre com 6 dígitos: 1.275 das 1.276 UGs
+          da raw local estavam na Bronze da UASG (16/12/2026).
       - chave: co_orgao
         coluna: codigoOrgao
         verificado: true
         observacao: >-
-          Chega como inteiro, sem os zeros à esquerda. 17 dos 363 órgãos não
-          estavam no cadastro quando ele só tinha os ativos; recontar com os
-          inativos ingeridos.
+          Chega como inteiro, sem os zeros à esquerda, e é nula em parte das
+          atas. Com os órgãos ativos e inativos ingeridos, 2 dos 417 órgãos da
+          raw local não estão no cadastro (16/12/2026).
 
   arp_item:
     descricao: >-
@@ -493,7 +493,9 @@ entidades:
   arp_empenhos_saldo:
     descricao: >-
       Empenhos e saldos vinculados às Atas de Registro de Preço, por item e
-      unidade.
+      unidade. A coluna unidade vem como "160362 - NOME" (código da UASG e nome
+      no mesmo texto): extrair o código antes de normalizá-lo para cruzar com a
+      UASG.
     granularidade: uma linha por item de ata e unidade
     dominio: arp
     dag: arp_detalhes_ingest_dag

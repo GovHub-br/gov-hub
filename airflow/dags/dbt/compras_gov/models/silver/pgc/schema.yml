@@ -70,3 +70,287 @@ models:
       - name: dt_ingest
         description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
         meta: {classificacao: publico}
+
+  - name: slv_pgc_detalhe
+    description: >-
+      Itens planejados no Plano de Contratações Anual (PCA), do módulo PGC do
+      Compras.gov.br. Une as Bronzes pgc_detalhe (consulta por órgão) e
+      pgc_detalhe_catalogo (consulta por classe de material e grupo de serviço),
+      que trazem o mesmo dado; consultado_por_orgao e consultado_por_catalogo dizem
+      de onde o item veio. A Bronze acumula várias versões de cada item, inclusive na
+      mesma carga; esta Silver mantém a de datas de atualização mais recentes (projeto
+      de compra, item, DFD e artefato, nesta ordem) e usa dt_ingest só como desempate.
+      Descarta registros sem UASG, artefato ou número do item. No modo incremental, a
+      ingestão consulta só o ano corrente. Granularidade: uma linha por UASG, artefato
+      (número e ano), ordem do DFD e número do item no PNCP.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: silver
+      classificacao: publico
+    data_tests:
+      - gov_bricks.unicidade_composta:
+          arguments:
+            colunas: [codigo_uasg, numero_artefato, ano_artefato, ordem_dfd, numero_item_pncp]
+    columns:
+      - name: nu_cnpj
+        description: >-
+          CNPJ do órgão normalizado a partir de orgao: só dígitos, 14 posições.
+          Chave conformada para cruzar com outros sistemas. Não faz parte da chave do
+          registro: o mesmo item pode vir com CNPJs diferentes (em geral matriz e
+          filial), e aqui fica o da versão mantida.
+        meta: {classificacao: publico}
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_orgao')
+                # A fonte do órgão perde os zeros à esquerda do CNPJ.
+                field: lpad(cnpj_cpf_orgao, 14, '0')
+              config:
+                severity: warn
+      - name: codigo_uasg
+        description: >-
+          Código da UASG responsável pelo artefato. Faz parte da chave do
+          registro.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: nome_uasg
+        description: >-
+          Nome da UASG responsável pelo artefato.
+        meta: {classificacao: publico}
+      - name: orgao
+        description: >-
+          CNPJ do órgão, como veio da fonte. Para cruzar, use nu_cnpj.
+        meta: {classificacao: publico}
+      - name: numero_artefato
+        description: >-
+          Número do artefato do Plano de Contratações Anual. Faz parte da
+          chave do registro.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: ano_artefato
+        description: >-
+          Ano do artefato do Plano de Contratações Anual. Faz parte da chave
+          do registro.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: codigo_estado_artefato
+        description: >-
+          Código do estado do artefato, como veio da fonte.
+        meta: {classificacao: publico}
+      - name: codigo_categoria_artefato
+        description: >-
+          Código da categoria do artefato, como veio da fonte.
+        meta: {classificacao: publico}
+      - name: descricao_artefato
+        description: >-
+          Identificação do artefato no formato número/ano.
+        meta: {classificacao: publico}
+      - name: codigo_tipo_artefato
+        description: >-
+          Código do tipo do artefato, como veio da fonte.
+        meta: {classificacao: publico}
+      - name: ordem_dfd
+        description: >-
+          Ordem do Documento de Formalização da Demanda (DFD) no artefato. Faz
+          parte da chave do registro. Pode ser nula: a API devolve alguns itens
+          sem ela.
+        meta: {classificacao: publico}
+      - name: descricao_objeto_dfd
+        description: >-
+          Descrição do objeto do DFD.
+        meta: {classificacao: publico}
+      - name: nivel_prioridade_dfd
+        description: >-
+          Nível de prioridade do DFD, como veio da fonte.
+        meta: {classificacao: publico}
+      - name: data_prevista_formalizacao_demanda
+        description: >-
+          Data prevista para a formalização da demanda, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: codigo_area_dfd
+        description: >-
+          Código da área requisitante do DFD.
+        meta: {classificacao: publico}
+      - name: tipo_item
+        description: >-
+          Tipo do item, "M" para material e "S" para serviço.
+        meta: {classificacao: publico}
+      - name: item_sustentavel
+        description: >-
+          Indica se o item é sustentável.
+        meta: {classificacao: publico}
+      - name: codigo_grupo_material
+        description: >-
+          Código do grupo de material do item, quando material.
+        meta: {classificacao: publico}
+      - name: nome_grupo_material
+        description: >-
+          Nome do grupo de material do item, quando material.
+        meta: {classificacao: publico}
+      - name: codigo_classe_material
+        description: >-
+          Código da classe de material do item, quando material.
+        meta: {classificacao: publico}
+      - name: nome_classe_material
+        description: >-
+          Nome da classe de material do item, quando material.
+        meta: {classificacao: publico}
+      - name: codigo_pdm_material
+        description: >-
+          Código do Padrão Descritivo de Material (PDM) do item, quando
+          material.
+        meta: {classificacao: publico}
+      - name: nome_pdm_material
+        description: >-
+          Nome do PDM do item, quando material.
+        meta: {classificacao: publico}
+      - name: codigo_secao_servico
+        description: >-
+          Código da seção de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: nome_secao_servico
+        description: >-
+          Nome da seção de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: codigo_divisao_servico
+        description: >-
+          Código da divisão de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: nome_divisao_servico
+        description: >-
+          Nome da divisão de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: codigo_grupo_servico
+        description: >-
+          Código do grupo de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: nome_grupo_servico
+        description: >-
+          Nome do grupo de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: codigo_classe_servico
+        description: >-
+          Código da classe de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: nome_classe_servico
+        description: >-
+          Nome da classe de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: codigo_subclasse_servico
+        description: >-
+          Código da subclasse de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: nome_subclasse_servico
+        description: >-
+          Nome da subclasse de serviço do item, quando serviço.
+        meta: {classificacao: publico}
+      - name: codigo_item_catalogo
+        description: >-
+          Código do item no catálogo de materiais ou serviços, conforme
+          tipoItem.
+        meta: {classificacao: publico}
+      - name: descricao_item_catalogo
+        description: >-
+          Descrição do item no catálogo.
+        meta: {classificacao: publico}
+      - name: sigla_unidade_fornecimento
+        description: >-
+          Sigla da unidade de fornecimento do item.
+        meta: {classificacao: publico}
+      - name: nome_unidade_fornecimento
+        description: >-
+          Nome da unidade de fornecimento do item.
+        meta: {classificacao: publico}
+      - name: quantidade_item
+        description: >-
+          Quantidade planejada do item.
+        meta: {classificacao: publico}
+      - name: valor_unitario_item
+        description: >-
+          Valor unitário estimado do item, em reais.
+        meta: {classificacao: publico}
+      - name: valor_total_item
+        description: >-
+          Valor total estimado do item, em reais.
+        meta: {classificacao: publico}
+      - name: titulo_projeto_compra
+        description: >-
+          Título do projeto de compra.
+        meta: {classificacao: publico}
+      - name: descricao_projeto_compra
+        description: >-
+          Descrição do projeto de compra.
+        meta: {classificacao: publico}
+      - name: ano_pca_projeto_compra
+        description: >-
+          Ano do Plano de Contratações Anual do projeto de compra.
+        meta: {classificacao: publico}
+      - name: data_inicio_processo_compra
+        description: >-
+          Data de início do processo de compra, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: data_fim_processo_compra
+        description: >-
+          Data de fim do processo de compra, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: duracao_processo_compra
+        description: >-
+          Duração do processo de compra, em dias.
+        meta: {classificacao: publico}
+      - name: numero_item_pncp
+        description: >-
+          Número do item no Portal Nacional de Contratações Públicas (PNCP).
+          Faz parte da chave do registro.
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: status_contratacao_execucao
+        description: >-
+          Código do status de execução da contratação, como veio da fonte; o
+          significado dos códigos não é documentado. A API devolve o mesmo item com
+          status diferentes e as mesmas datas; no empate, fica o da última página lida
+          e, depois, o maior código.
+        meta: {classificacao: publico}
+      - name: data_hora_publicacao_pncp
+        description: >-
+          Data e hora da publicação no PNCP, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao_artefato
+        description: >-
+          Data e hora da última atualização do artefato, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao_projeto_compra
+        description: >-
+          Data e hora da última atualização do projeto de compra, em texto ISO
+          8601.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao_dfd
+        description: >-
+          Data e hora da última atualização do DFD, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: data_hora_atualizacao_item
+        description: >-
+          Data e hora da última atualização do item, em texto ISO 8601.
+        meta: {classificacao: publico}
+      - name: consultado_por_orgao
+        description: >-
+          Indica se alguma versão do item veio da consulta por órgão (pgc_detalhe).
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: consultado_por_catalogo
+        description: >-
+          Indica se alguma versão do item veio da consulta por código de catálogo
+          (pgc_detalhe_catalogo).
+        meta: {classificacao: publico}
+        data_tests:
+          - not_null
+      - name: dt_ingest
+        description: >-
+          Marca de ingestão da versão mantida, preservada da Bronze sem
+          conversão de tipo.
+        meta: {classificacao: publico}

@@ -1050,3 +1050,558 @@ models:
         description: Data e hora da ingestão do registro.
         meta:
           classificacao: publico
+
+  - name: pgc_detalhe
+    description: >-
+      Camada Bronze dos dados detalhados do Plano de Contratações Anual por órgão
+      e ano, do módulo PGC do Compras.gov.br. Preserva os registros retornados
+      pela API, uma linha por item a cada consulta, sem aplicação de regras de
+      negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: codigoUasg
+        description: Código da UASG responsável pelo artefato.
+        meta:
+          classificacao: publico
+
+      - name: nomeUasg
+        description: Nome da UASG responsável pelo artefato.
+        meta:
+          classificacao: publico
+
+      - name: orgao
+        description: CNPJ do órgão, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: numeroArtefato
+        description: Número do artefato do Plano de Contratações Anual.
+        meta:
+          classificacao: publico
+
+      - name: anoArtefato
+        description: Ano do artefato do Plano de Contratações Anual.
+        meta:
+          classificacao: publico
+
+      - name: codigoEstadoArtefato
+        description: Código do estado do artefato, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: codigoCategoriaArtefato
+        description: Código da categoria do artefato, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: descricaoArtefato
+        description: Identificação do artefato no formato número/ano.
+        meta:
+          classificacao: publico
+
+      - name: codigoTipoArtefato
+        description: Código do tipo do artefato, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: ordemDfd
+        description: Ordem do Documento de Formalização da Demanda (DFD) no artefato.
+        meta:
+          classificacao: publico
+
+      - name: descricaoObjetoDfd
+        description: Descrição do objeto do DFD.
+        meta:
+          classificacao: publico
+
+      - name: nivelPrioridadeDfd
+        description: Nível de prioridade do DFD, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: dataPrevistaFormalizacaoDemanda
+        description: Data prevista para a formalização da demanda, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: codigoAreaDfd
+        description: Código da área requisitante do DFD.
+        meta:
+          classificacao: publico
+
+      - name: tipoItem
+        description: Tipo do item, "M" para material e "S" para serviço.
+        meta:
+          classificacao: publico
+
+      - name: itemSustentavel
+        description: Indica se o item é sustentável.
+        meta:
+          classificacao: publico
+
+      - name: codigoGrupoMaterial
+        description: Código do grupo de material do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: nomeGrupoMaterial
+        description: Nome do grupo de material do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: codigoClasseMaterial
+        description: Código da classe de material do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: nomeClasseMaterial
+        description: Nome da classe de material do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: codigoPdmMaterial
+        description: Código do Padrão Descritivo de Material (PDM) do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: nomePdmMaterial
+        description: Nome do PDM do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: codigoSecaoServico
+        description: Código da seção de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeSecaoServico
+        description: Nome da seção de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoDivisaoServico
+        description: Código da divisão de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeDivisaoServico
+        description: Nome da divisão de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoGrupoServico
+        description: Código do grupo de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeGrupoServico
+        description: Nome do grupo de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoClasseServico
+        description: Código da classe de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeClasseServico
+        description: Nome da classe de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoSubclasseServico
+        description: Código da subclasse de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeSubclasseServico
+        description: Nome da subclasse de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoItemCatalogo
+        description: Código do item no catálogo de materiais ou serviços, conforme tipoItem.
+        meta:
+          classificacao: publico
+
+      - name: descricaoItemCatalogo
+        description: Descrição do item no catálogo.
+        meta:
+          classificacao: publico
+
+      - name: siglaUnidadeFornecimento
+        description: Sigla da unidade de fornecimento do item.
+        meta:
+          classificacao: publico
+
+      - name: nomeUnidadeFornecimento
+        description: Nome da unidade de fornecimento do item.
+        meta:
+          classificacao: publico
+
+      - name: quantidadeItem
+        description: Quantidade planejada do item.
+        meta:
+          classificacao: publico
+
+      - name: valorUnitarioItem
+        description: Valor unitário estimado do item, em reais.
+        meta:
+          classificacao: publico
+
+      - name: valorTotalItem
+        description: Valor total estimado do item, em reais.
+        meta:
+          classificacao: publico
+
+      - name: tituloProjetoCompra
+        description: Título do projeto de compra.
+        meta:
+          classificacao: publico
+
+      - name: descricaoProjetoCompra
+        description: Descrição do projeto de compra.
+        meta:
+          classificacao: publico
+
+      - name: anoPcaProjetoCompra
+        description: Ano do Plano de Contratações Anual do projeto de compra.
+        meta:
+          classificacao: publico
+
+      - name: dataInicioProcessoCompra
+        description: Data de início do processo de compra, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataFimProcessoCompra
+        description: Data de fim do processo de compra, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: duracaoProcessoCompra
+        description: Duração do processo de compra, em dias.
+        meta:
+          classificacao: publico
+
+      - name: numeroItemPncp
+        description: Número do item no Portal Nacional de Contratações Públicas (PNCP).
+        meta:
+          classificacao: publico
+
+      - name: statusContratacaoExecucao
+        description: Código do status de execução da contratação, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraPublicacaoPncp
+        description: Data e hora da publicação no PNCP, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacaoArtefato
+        description: Data e hora da última atualização do artefato, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacaoProjetoCompra
+        description: Data e hora da última atualização do projeto de compra, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacaoDfd
+        description: Data e hora da última atualização do DFD, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacaoItem
+        description: Data e hora da última atualização do item, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico
+
+  - name: pgc_detalhe_catalogo
+    description: >-
+      Camada Bronze dos dados detalhados do Plano de Contratações Anual
+      consultados por código de material ou serviço do catálogo, do módulo PGC do
+      Compras.gov.br. Mesmas colunas de pgc_detalhe; traz também itens de CNPJs
+      fora do cadastro de órgãos. Preserva os registros retornados pela API, uma
+      linha por item a cada consulta, sem aplicação de regras de negócio.
+    meta:
+      owner: "@GovHub-br/oss"
+      sistema_origem: compras_gov
+      camada: bronze
+      classificacao: publico
+    columns:
+      - name: codigoUasg
+        description: Código da UASG responsável pelo artefato.
+        meta:
+          classificacao: publico
+
+      - name: nomeUasg
+        description: Nome da UASG responsável pelo artefato.
+        meta:
+          classificacao: publico
+
+      - name: orgao
+        description: CNPJ do órgão, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: numeroArtefato
+        description: Número do artefato do Plano de Contratações Anual.
+        meta:
+          classificacao: publico
+
+      - name: anoArtefato
+        description: Ano do artefato do Plano de Contratações Anual.
+        meta:
+          classificacao: publico
+
+      - name: codigoEstadoArtefato
+        description: Código do estado do artefato, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: codigoCategoriaArtefato
+        description: Código da categoria do artefato, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: descricaoArtefato
+        description: Identificação do artefato no formato número/ano.
+        meta:
+          classificacao: publico
+
+      - name: codigoTipoArtefato
+        description: Código do tipo do artefato, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: ordemDfd
+        description: Ordem do Documento de Formalização da Demanda (DFD) no artefato.
+        meta:
+          classificacao: publico
+
+      - name: descricaoObjetoDfd
+        description: Descrição do objeto do DFD.
+        meta:
+          classificacao: publico
+
+      - name: nivelPrioridadeDfd
+        description: Nível de prioridade do DFD, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: dataPrevistaFormalizacaoDemanda
+        description: Data prevista para a formalização da demanda, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: codigoAreaDfd
+        description: Código da área requisitante do DFD.
+        meta:
+          classificacao: publico
+
+      - name: tipoItem
+        description: Tipo do item, "M" para material e "S" para serviço.
+        meta:
+          classificacao: publico
+
+      - name: itemSustentavel
+        description: Indica se o item é sustentável.
+        meta:
+          classificacao: publico
+
+      - name: codigoGrupoMaterial
+        description: Código do grupo de material do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: nomeGrupoMaterial
+        description: Nome do grupo de material do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: codigoClasseMaterial
+        description: Código da classe de material do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: nomeClasseMaterial
+        description: Nome da classe de material do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: codigoPdmMaterial
+        description: Código do Padrão Descritivo de Material (PDM) do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: nomePdmMaterial
+        description: Nome do PDM do item, quando material.
+        meta:
+          classificacao: publico
+
+      - name: codigoSecaoServico
+        description: Código da seção de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeSecaoServico
+        description: Nome da seção de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoDivisaoServico
+        description: Código da divisão de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeDivisaoServico
+        description: Nome da divisão de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoGrupoServico
+        description: Código do grupo de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeGrupoServico
+        description: Nome do grupo de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoClasseServico
+        description: Código da classe de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeClasseServico
+        description: Nome da classe de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoSubclasseServico
+        description: Código da subclasse de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: nomeSubclasseServico
+        description: Nome da subclasse de serviço do item, quando serviço.
+        meta:
+          classificacao: publico
+
+      - name: codigoItemCatalogo
+        description: Código do item no catálogo de materiais ou serviços, conforme tipoItem.
+        meta:
+          classificacao: publico
+
+      - name: descricaoItemCatalogo
+        description: Descrição do item no catálogo.
+        meta:
+          classificacao: publico
+
+      - name: siglaUnidadeFornecimento
+        description: Sigla da unidade de fornecimento do item.
+        meta:
+          classificacao: publico
+
+      - name: nomeUnidadeFornecimento
+        description: Nome da unidade de fornecimento do item.
+        meta:
+          classificacao: publico
+
+      - name: quantidadeItem
+        description: Quantidade planejada do item.
+        meta:
+          classificacao: publico
+
+      - name: valorUnitarioItem
+        description: Valor unitário estimado do item, em reais.
+        meta:
+          classificacao: publico
+
+      - name: valorTotalItem
+        description: Valor total estimado do item, em reais.
+        meta:
+          classificacao: publico
+
+      - name: tituloProjetoCompra
+        description: Título do projeto de compra.
+        meta:
+          classificacao: publico
+
+      - name: descricaoProjetoCompra
+        description: Descrição do projeto de compra.
+        meta:
+          classificacao: publico
+
+      - name: anoPcaProjetoCompra
+        description: Ano do Plano de Contratações Anual do projeto de compra.
+        meta:
+          classificacao: publico
+
+      - name: dataInicioProcessoCompra
+        description: Data de início do processo de compra, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataFimProcessoCompra
+        description: Data de fim do processo de compra, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: duracaoProcessoCompra
+        description: Duração do processo de compra, em dias.
+        meta:
+          classificacao: publico
+
+      - name: numeroItemPncp
+        description: Número do item no Portal Nacional de Contratações Públicas (PNCP).
+        meta:
+          classificacao: publico
+
+      - name: statusContratacaoExecucao
+        description: Código do status de execução da contratação, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraPublicacaoPncp
+        description: Data e hora da publicação no PNCP, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacaoArtefato
+        description: Data e hora da última atualização do artefato, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacaoProjetoCompra
+        description: Data e hora da última atualização do projeto de compra, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacaoDfd
+        description: Data e hora da última atualização do DFD, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacaoItem
+        description: Data e hora da última atualização do item, em texto ISO 8601.
+        meta:
+          classificacao: publico
+
+      - name: dt_ingest
+        description: Data e hora da ingestão do registro.
+        meta:
+          classificacao: publico

@@ -93,27 +93,6 @@ sources:
           classificacao: pessoal
           dag_ingestao: pesquisa_preco_servico_ingest_dag
 
-      - name: pgc_detalhe
-        identifier: raw_pgc_detalhe
-        description: >
-            Itens planejados no Plano de Contratações Anual, com informações do
-            artefato, DFD, item de catálogo, quantidade e valor estimado. Granularidade:
-            uma linha por item planejado de um Plano de Contratações Anual.
-        meta:
-          classificacao: publico
-          dag_ingestao: pgc_detalhe_ingest_dag
-
-      - name: pgc_detalhe_catalogo
-        identifier: raw_pgc_detalhe_catalogo
-        description: >
-            Itens planejados no Plano de Contratações Anual consultados a partir de
-            códigos de material e serviço do catálogo Compras.gov.br. Granularidade: uma
-            linha por item planejado de um Plano de Contratações Anual, consultado por
-            código de catálogo.
-        meta:
-          classificacao: publico
-          dag_ingestao: pgc_detalhe_catalogo_ingest_dag
-
   - name: compras_gov_bronze
     schema: 001_bnz_compras_gov
     database: "{{ 'data_warehouse' if target.type == 'duckdb' else env_var('DBT_DATABASE', 'data_warehouse') }}"
@@ -294,6 +273,27 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: pgc_agregacao_ingest_dag
+
+      - name: pgc_detalhe
+        identifier: pgc_detalhe
+        description: >
+            Itens planejados no Plano de Contratações Anual, com informações do
+            artefato, DFD, item de catálogo, quantidade e valor estimado. Granularidade:
+            uma linha por item planejado de um Plano de Contratações Anual.
+        meta:
+          classificacao: publico
+          dag_ingestao: pgc_detalhe_ingest_dag
+
+      - name: pgc_detalhe_catalogo
+        identifier: pgc_detalhe_catalogo
+        description: >
+            Itens planejados no Plano de Contratações Anual consultados a partir de
+            códigos de material e serviço do catálogo Compras.gov.br. Granularidade: uma
+            linha por item planejado de um Plano de Contratações Anual, consultado por
+            código de catálogo.
+        meta:
+          classificacao: publico
+          dag_ingestao: pgc_detalhe_catalogo_ingest_dag
 
       - name: resultado_itens_contratacoes
         identifier: resultado_itens_contratacoes

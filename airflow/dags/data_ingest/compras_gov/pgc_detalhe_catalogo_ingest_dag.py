@@ -136,7 +136,7 @@ def pgc_detalhe_catalogo_dag() -> None:
             "registros": total_registros,
         }
 
-    @task
+    @task(outlets=[asset_raw(SISTEMA, "pgc_detalhe_catalogo")])
     def validate(results: list[dict]) -> None:
         total_itens = sum(result["itens_processados"] for result in results)
         total_registros = sum(result["registros"] for result in results)

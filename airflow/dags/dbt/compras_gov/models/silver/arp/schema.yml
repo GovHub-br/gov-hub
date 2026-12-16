@@ -391,7 +391,16 @@ models:
         description: Unidade gerenciadora como a API a devolve na resposta.
         meta: {classificacao: publico}
       - name: codigo_unidade
-        description: Código da UASG vinculada ao item (gerenciadora ou participante).
+        description: >-
+          Código da UASG vinculada ao item (gerenciadora ou participante), como veio
+          da fonte. Para cruzar com a UASG, use co_uasg_unidade.
+        meta: {classificacao: publico}
+      - name: co_uasg_unidade
+        description: >-
+          Código da UASG vinculada ao item, normalizado a partir de codigo_unidade
+          como co_uasg: só dígitos, 6 posições (ADR-0017). Não está no catálogo, que
+          só mapeia uma coluna por chave em cada entidade; a co_uasg desta tabela é
+          a gerenciadora da ata.
         meta: {classificacao: publico}
       - name: nome_unidade
         description: Nome da unidade vinculada ao item.

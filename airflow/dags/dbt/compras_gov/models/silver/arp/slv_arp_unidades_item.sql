@@ -11,6 +11,11 @@
 -- Sem distinct: não há como saber se as linhas iguais são duplicação da API ou
 -- registros legítimos com os mesmos valores, e tirá-las mudaria a soma de
 -- quantidade_registrada. qt_linhas_iguais_na_ingestao as deixa visíveis para a Gold.
+--
+-- Duas chaves conformadas de UASG (ADR-0017): co_uasg, a gerenciadora da ata, e
+-- co_uasg_unidade, a unidade vinculada ao item. A segunda fica fora do catálogo, que
+-- mapeia uma coluna por chave em cada entidade. codigoUnidade já vem só com o código,
+-- sem nome, então não há extração como nos empenhos e nas adesões.
 with
     bronze as (select * from {{ ref("arp_unidades_item") }}),
 
@@ -23,6 +28,7 @@ with
             "numeroAta" as numero_ata,
             "unidadeGerenciadora" as unidade_gerenciadora,
             "codigoUnidade" as codigo_unidade,
+            {{ gov_bricks.chave_conformada("co_uasg", '"codigoUnidade"') }} as co_uasg_unidade,
             "nomeUnidade" as nome_unidade,
             "tipoUnidade" as tipo_unidade,
             "codigoPdm" as codigo_pdm,
@@ -97,6 +103,7 @@ select
     numero_ata,
     unidade_gerenciadora,
     codigo_unidade,
+    co_uasg_unidade,
     nome_unidade,
     tipo_unidade,
     codigo_pdm,

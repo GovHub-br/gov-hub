@@ -160,9 +160,9 @@ sources:
       - name: contrato_responsavel
         identifier: raw_contrato_responsavel
         description: >
-            Fiscais e gestores designados para o contrato. A origem entrega nome
-            completo, e-mail e telefone de pessoa física. Granularidade: uma linha por
-            responsável designado para um contrato.
+            Fiscais e gestores designados para o contrato, com função, portaria e
+            período de atuação. A origem entrega CPF mascarado e nome completo de pessoa
+            física. Granularidade: uma linha por responsável designado para um contrato.
         meta:
           classificacao: pessoal
           dag_ingestao: contrato_responsavel_ingest_dag
@@ -190,9 +190,11 @@ sources:
       - name: unidade_contratante
         identifier: raw_unidade_contratante
         description: >
-            Unidades gestoras com contrato registrado no Contratos.gov.br. Enumeração
-            pura, só o código. É a lista que dirige a varredura de cabeçalhos por UG.
-            Granularidade: um registro por código de unidade gestora.
+            Unidades gestoras com contrato ativo no Contratos.gov.br: numa amostra de 60
+            UGs (2026-10-07), nenhuma estava sem contrato ativo, então UG só com
+            contrato inativo não aparece aqui. Enumeração pura, só o código. É a lista
+            que dirige a varredura de cabeçalhos por UG. Granularidade: um registro por
+            código de unidade gestora.
         meta:
           classificacao: publico
           dag_ingestao: unidade_contratante_ingest_dag

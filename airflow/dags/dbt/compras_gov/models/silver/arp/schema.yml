@@ -364,11 +364,13 @@ models:
       (numero_ata_registro_preco, co_uasg, numero_item), sem distinct, porque
       tirar as linhas iguais mudaria a soma de quantidade_registrada.
       qt_linhas_iguais_na_ingestao as deixa visíveis para a Gold.
+      Classificada como pessoal porque o fornecedor pode ser pessoa física
+      (CPF no texto de fornecedor), como na slv_arp_item.
     meta:
       owner: "@GovHub-br/oss"
       sistema_origem: compras_gov
       camada: silver
-      classificacao: publico
+      classificacao: pessoal
     columns:
       - name: numero_ata_registro_preco
         description: Número da ata, copiado pela ingestão da consulta à API. Parte do recorte.
@@ -415,8 +417,10 @@ models:
         description: Descrição do item.
         meta: {classificacao: publico}
       - name: fornecedor
-        description: Fornecedor do item, como texto livre da fonte.
-        meta: {classificacao: publico}
+        description: >-
+          Fornecedor do item, como texto livre da fonte. Pode trazer CPF de
+          pessoa física no meio do texto, por isso é dado pessoal (ADR-0013).
+        meta: {classificacao: pessoal}
       - name: quantidade_registrada
         description: Quantidade registrada para a unidade no item.
         meta: {classificacao: publico}

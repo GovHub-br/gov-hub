@@ -5,12 +5,15 @@
 -- então mantém-se a mais recente de cada código (dt_ingest). As colunas da Bronze
 -- seguem com os mesmos tipos, só renomeadas para snake_case, mais a chave
 -- conformada co_orgao (ADR-0017), que é por onde os outros sistemas cruzam.
+-- nu_cnpj também é chave conformada, mas não é única: vários órgãos dividem o
+-- mesmo CNPJ, então um join por ela pode multiplicar linhas (#129).
 with
     bronze as (select * from {{ ref("orgao") }}),
 
     conformado as (
         select
             {{ gov_bricks.chave_conformada("co_orgao", '"codigoOrgao"') }} as co_orgao,
+            {{ gov_bricks.chave_conformada("nu_cnpj", '"cnpjCpfOrgao"') }} as nu_cnpj,
             "codigoOrgao" as codigo_orgao,
             "nomeOrgao" as nome_orgao,
             "nomeMnemonicoOrgao" as nome_mnemonico_orgao,
@@ -42,6 +45,7 @@ with
 
 select
     co_orgao,
+    nu_cnpj,
     codigo_orgao,
     nome_orgao,
     nome_mnemonico_orgao,

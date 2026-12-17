@@ -6,8 +6,8 @@
 # max, em /api/v1/* e /api/v2/*) exigem JWT de usuário e ficam fora — é o que
 # impede a carga incremental e obriga a varredura full por UG.
 #
-# As entidades ainda não têm DAG: cada uma é uma issue filha da feature #15, e
-# `status` vira `ingerido` quando a última fechar. `origem_atual` já aponta para
+# Cada entidade é uma issue filha da feature #15 e ganha DAG quando a issue
+# fecha; `status` vira `ingerido` quando a última fechar. `origem_atual` já aponta para
 # onde `write_raw` vai gravar (backend `warehouse`, ADR-0021), porque é disso
 # que o `sources.yml` da Bronze é gerado.
 #
@@ -19,7 +19,8 @@
 #     por isso as colunas de chave abaixo são os nomes já achatados;
 #   - sub-recurso não traz contrato_id de forma confiável (publicacoes traz
 #     contratohistorico_id, empenhos não traz nenhum dos dois), então o cliente
-#     injeta contrato_id a partir da URL da chamada.
+#     injeta contrato_id a partir da URL da chamada; quando o payload traz o
+#     campo (itens), o cliente o confere contra a URL em vez de sobrescrever.
 
 sistema: contratos_gov
 nome: Contratos.gov.br (Comprasnet Contratos)
@@ -54,8 +55,10 @@ entidades:
 
   unidade_contratante:
     descricao: >-
-      Unidades gestoras com contrato registrado no Contratos.gov.br. Enumeração
-      pura, só o código. É a lista que dirige a varredura de cabeçalhos por UG.
+      Unidades gestoras com contrato ativo no Contratos.gov.br: numa amostra de
+      60 UGs (2026-10-07), nenhuma estava sem contrato ativo, então UG só com
+      contrato inativo não aparece aqui. Enumeração pura, só o código. É a lista
+      que dirige a varredura de cabeçalhos por UG.
     granularidade: um registro por código de unidade gestora
     dominio: organizacional
     dag: unidade_contratante_ingest_dag
@@ -165,11 +168,14 @@ entidades:
     dominio: contratacoes
     dag: contrato_empenho_ingest_dag
     origem_atual: contratos_gov.raw_contrato_empenho
-    chave_primaria: [id]
+    chave_primaria: [contrato_id, id]
     classificacao: publico
     chaves: []
     # O payload não traz contrato_id: ele é injetado pelo cliente a partir da
     # URL da chamada, sem o que não haveria como ligar o empenho ao contrato.
+    # O id é o da nota de empenho, que a fonte vincula a vários contratos (715
+    # de 1.627 ids em mais de um contrato, amostra de 2026-10-08); por isso
+    # contrato_id faz parte da chave.
 
   contrato_fatura:
     descricao: >-
@@ -232,8 +238,9 @@ entidades:
 
   contrato_responsavel:
     descricao: >-
-      Fiscais e gestores designados para o contrato. A origem entrega nome
-      completo, e-mail e telefone de pessoa física.
+      Fiscais e gestores designados para o contrato, com função, portaria e
+      período de atuação. A origem entrega CPF mascarado e nome completo de
+      pessoa física.
     granularidade: uma linha por responsável designado para um contrato
     dominio: contratacoes
     dag: contrato_responsavel_ingest_dag
@@ -257,7 +264,7 @@ entidades:
   contrato_terceirizado:
     descricao: >-
       Trabalhadores terceirizados alocados no contrato. Entidade de dado
-      pessoal por natureza, ainda que tenha vindo vazia em toda a amostra.
+      pessoal: nome, CPF mascarado, função, salário e benefícios.
     granularidade: uma linha por trabalhador terceirizado alocado em um contrato
     dominio: contratacoes
     dag: contrato_terceirizado_ingest_dag
@@ -265,9 +272,9 @@ entidades:
     chave_primaria: [id]
     classificacao: pessoal
     chaves: []
-    # Fase 4: veio vazia em toda a amostra do levantamento, então a estrutura
-    # real não foi observada e a chave primária [id] é hipótese, pelo padrão dos
-    # demais sub-recursos. Confirmar ao implementar a DAG.
+    # Fase 4: veio vazia no levantamento; a estrutura e a chave [id] foram
+    # confirmadas contra a API em 2026-12-01 (1430 linhas, 1430 id distintos,
+    # nenhum em mais de um contrato, UG 110161).
 
   contrato_despesa_acessoria:
     descricao: >-
@@ -279,7 +286,7 @@ entidades:
     chave_primaria: [id]
     classificacao: publico
     chaves: []
-    # Fase 4: mesma ressalva de contrato_terceirizado — estrutura não observada.
+    # Fase 4: veio vazia no levantamento — estrutura não observada e [id] é hipótese.
 
   contrato_ocorrencia:
     descricao: >-
@@ -291,7 +298,7 @@ entidades:
     chave_primaria: [id]
     classificacao: publico
     chaves: []
-    # Fase 4: mesma ressalva de contrato_terceirizado — estrutura não observada.
+    # Fase 4: veio vazia no levantamento — estrutura não observada e [id] é hipótese.
 
   contrato_domicilio_bancario:
     descricao: >-
@@ -303,6 +310,6 @@ entidades:
     chave_primaria: [id]
     classificacao: publico
     chaves: []
-    # Fase 4: mesma ressalva de contrato_terceirizado — estrutura não observada.
+    # Fase 4: veio vazia no levantamento — estrutura não observada e [id] é hipótese.
     # É também o único recurso que responde 404 {"error"} em vez de 200 [] quando
     # não há dado; cliente_contratos_gov traduz esse 404 para lista vazia.

@@ -97,7 +97,8 @@ Silver deste ramo não usa chave conformada.
 
 No catálogo, a `chave_primaria` de uma entidade em Parquet é escrita como a
 API a retorna, que é o nome da coluna no Parquet e na Bronze, inclusive no
-case: `codigoOrgao`, não `codigoorgao`.
+case: `codigoOrgao`, não `codigoorgao`. O mesmo vale para a `coluna` de cada
+entrada de `chaves`.
 
 ### A tag `duckdb` separa os dois ramos
 

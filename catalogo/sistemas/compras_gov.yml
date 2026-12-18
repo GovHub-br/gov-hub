@@ -26,10 +26,10 @@ entidades:
     classificacao: publico
     chaves:
       - chave: co_orgao
-        coluna: codigoorgao
+        coluna: codigoOrgao
         verificado: true
       - chave: nu_cnpj
-        coluna: cnpjcpforgao
+        coluna: cnpjCpfOrgao
         verificado: true
         opcional: true
         observacao: >-
@@ -50,10 +50,10 @@ entidades:
     classificacao: publico
     chaves:
       - chave: co_uasg
-        coluna: codigouasg
+        coluna: codigoUasg
         verificado: true
       - chave: co_orgao
-        coluna: codigoorgao
+        coluna: codigoOrgao
         verificado: true
 
   fornecedor:
@@ -90,10 +90,10 @@ entidades:
     classificacao: publico
     chaves:
       - chave: co_uasg
-        coluna: codigounidadegestora
+        coluna: codigoUnidadeGestora
         verificado: true
       - chave: nu_ni
-        coluna: nifornecedor
+        coluna: niFornecedor
         verificado: true
 
   contratos_item:
@@ -107,10 +107,10 @@ entidades:
     classificacao: publico
     chaves:
       - chave: co_uasg
-        coluna: codigounidadegestora
+        coluna: codigoUnidadeGestora
         verificado: true
       - chave: nu_ni
-        coluna: nifornecedor
+        coluna: niFornecedor
         verificado: true
 
   contratacoes:
@@ -161,7 +161,7 @@ entidades:
     classificacao: publico
     chaves:
       - chave: co_natureza_despesa
-        coluna: codigonaturezadespesa
+        coluna: codigoNaturezaDespesa
         verificado: true
         observacao: >-
           A origem entrega a natureza detalhada de 8 dígitos, não a forma curta

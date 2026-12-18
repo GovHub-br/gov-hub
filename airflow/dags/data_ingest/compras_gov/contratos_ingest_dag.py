@@ -38,15 +38,14 @@ def _get_intervalo(context: dict) -> tuple[str, str]:
     # Param (1 a 365) já o valida no trigger.
     params = context["params"]
     dag_run = context["dag_run"]
-    referencia = dag_run.run_after or dag_run.logical_date or datetime.now(FUSO_HORARIO)
-    hoje = referencia.astimezone(FUSO_HORARIO).date()
+    hoje = dag_run.run_after.astimezone(FUSO_HORARIO).date()
     modo = params["modo"]
 
     if modo == "fria":
         ano = params.get("ano")
         if ano is None:
             raise AirflowFailException(
-                'O modo fria exige o parâmetro "ano" (ex.: {"modo": "fria", "ano": 2015}).'
+                'O modo fria exige o parâmetro "ano" (ex.: {"modo": "fria", "ano": 2024}).'
             )
         if not ANO_MINIMO_FRIA <= ano <= hoje.year:
             raise AirflowFailException(

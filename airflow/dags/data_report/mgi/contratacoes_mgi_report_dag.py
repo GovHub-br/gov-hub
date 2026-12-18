@@ -20,7 +20,7 @@ CAMINHO_PLANO = Path(__file__).resolve().parents[2] / "superset" / ORGAO / "aces
 # As colunas são as mesmas expostas no dataset publicado: o relatório não é uma
 # porta dos fundos para coluna que a dashboard não mostra (ADR-0020).
 CONSULTA = """
-    select co_orgao, co_uasg, nu_ni, numerocontrato, dt_ingest
+    select co_orgao, co_uasg, numerocontrato, dt_ingest
     from "003_gld_contratacoes".contratos_por_orgao
     where {recorte}
     order by co_orgao, co_uasg, numerocontrato

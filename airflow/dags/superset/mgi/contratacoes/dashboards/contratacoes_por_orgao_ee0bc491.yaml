@@ -1,8 +1,8 @@
 dashboard_title: Contratações por órgão
 description: >-
-  Volume de contratos por órgão e unidade gestora e concentração por
-  fornecedor. As linhas visíveis dependem do recorte por órgão aplicado ao
-  papel de quem consulta (ADR-0020).
+  Volume de contratos por órgão e unidade gestora. As linhas visíveis
+  dependem do recorte por órgão aplicado ao papel de quem consulta
+  (ADR-0020).
 css: ''
 slug: contratacoes-mgi
 uuid: ee0bc491-4801-4488-8336-70b37be4a04a
@@ -40,7 +40,7 @@ position:
   ROW-contratacoes:
     type: ROW
     id: ROW-contratacoes
-    children: [CHART-por-orgao, CHART-por-fornecedor]
+    children: [CHART-por-orgao]
     parents: [ROOT_ID, GRID_ID]
     meta:
       background: BACKGROUND_TRANSPARENT
@@ -55,14 +55,3 @@ position:
       chartId: null
       uuid: 2e0c1fca-6ff0-41a2-9f3d-aa3ee298a9bd
       sliceName: Contratos por órgão
-  CHART-por-fornecedor:
-    type: CHART
-    id: CHART-por-fornecedor
-    children: []
-    parents: [ROOT_ID, GRID_ID, ROW-contratacoes]
-    meta:
-      width: 6
-      height: 60
-      chartId: null
-      uuid: a765ca7e-7dee-47bd-9c39-5a8b215b8373
-      sliceName: Concentração por fornecedor

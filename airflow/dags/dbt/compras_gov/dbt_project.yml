@@ -61,3 +61,5 @@ models:
           +tags: ["duckdb"]
       pgc:
         +tags: ["duckdb"]
+      pesquisa_preco:
+        +tags: ["duckdb"]

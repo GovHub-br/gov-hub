@@ -2,8 +2,10 @@ import logging
 import time
 from datetime import date, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
-from airflow.sdk import dag, task
+from airflow.sdk import Param, dag, task
+from airflow.sdk.exceptions import AirflowFailException
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
@@ -13,6 +15,13 @@ SISTEMA = "compras_gov"
 PAGE_SIZE = 500
 BLOCK_SIZE = 15
 MODALIDADES = [3, 5, 6, 7]  # Concorrência Eletrônica, Pregão, Dispensa, Inexigibilidade
+# Modo incremental: os últimos N dias, contando hoje. A API entrega as contratações
+# com 1 a 3 dias de atraso (medido em 29/11 e 30/11), então cada registro é lido de
+# 4 a 6 vezes. A sobreposição é segura porque a Silver deduplica.
+DIAS_INCREMENTAL = 7
+# Modo fria: no máximo 365 dias, contando o primeiro e o último. Em 14/12, uma
+# janela de 366 dias levou HTTP 400: "Período inicial e final maior que 365 dias."
+MAX_DIAS_JANELA = 365
 
 default_args = {
     "owner": "mgi",
@@ -23,14 +32,32 @@ default_args = {
 
 
 def _get_intervalo(context: dict) -> tuple[str, str]:
-    dag_run = context["dag_run"]
-    fallback = dag_run.logical_date or dag_run.run_after
-    data_inicial = context.get("data_interval_start") or fallback
-    data_final = context.get("data_interval_end") or fallback
-    if data_final.date() <= data_inicial.date():
-        data_final = data_inicial + timedelta(days=1)
-        # Ajuste para garantir que o intervalo seja de pelo menos um dia
-    return str(data_inicial.date()), str(data_final.date())
+    # A janela não vem do data_interval: com o schedule em cron ele tem largura zero
+    # (início == fim == hora da run), e a run agendada pedia à API só o próprio dia,
+    # que às 4h vinha com 0 páginas. "Hoje" é a data do run_after em São Paulo, a
+    # mesma em todas as tasks e retries da run, para o fetch ler as páginas que o
+    # get_page_starts contou. A data já sai em São Paulo: o .date() em UTC adiantava
+    # o dia nas runs disparadas depois das 21h.
+    # A API trata o fim como exclusivo (14/12: a consulta de 26/11 a 27/11 não trouxe
+    # nada de 27/11), então o fim vai com +1 dia.
+    hoje = context["dag_run"].run_after.astimezone(ZoneInfo("America/Sao_Paulo")).date()
+    if context["params"]["modo"] == "fria":
+        inicio_txt = context["params"]["data_inicio"]
+        fim_txt = context["params"]["data_fim"]
+        if not inicio_txt or not fim_txt:
+            raise AirflowFailException(
+                "O modo fria pede data_inicio e data_fim (AAAA-MM-DD)."
+            )
+        inicio = date.fromisoformat(inicio_txt)
+        fim = min(date.fromisoformat(fim_txt), hoje)
+        if not inicio <= fim or (fim - inicio).days + 1 > MAX_DIAS_JANELA:
+            raise AirflowFailException(
+                f"Janela fria {inicio}→{fim} inválida: início <= fim e até "
+                f"{MAX_DIAS_JANELA} dias, contando os dois (ano bissexto: duas runs)."
+            )
+    else:
+        inicio, fim = hoje - timedelta(days=DIAS_INCREMENTAL - 1), hoje
+    return str(inicio), str(fim + timedelta(days=1))
 
 
 @dag(
@@ -44,6 +71,28 @@ def _get_intervalo(context: dict) -> tuple[str, str]:
         "compras_gov.raw_contratacoes."
     ),
     tags=["sistema:compras_gov", "dominio:contratacoes", "orgao:mgi"],
+    params={
+        "modo": Param(
+            "incremental",
+            enum=["incremental", "fria"],
+            description="Modo de execução do DAG: incremental ou fria",
+        ),
+        "data_inicio": Param(
+            None,
+            type=["null", "string"],
+            format="date",
+            description="Modo fria: primeiro dia da carga (AAAA-MM-DD), incluído.",
+        ),
+        "data_fim": Param(
+            None,
+            type=["null", "string"],
+            format="date",
+            description=(
+                "Modo fria: último dia da carga (AAAA-MM-DD), incluído. Até 365 dias contando "
+                "os dois; ano bissexto pede duas runs. Depois de hoje, vale hoje."
+            ),
+        ),
+    },
 )
 def contratacoes_dag() -> None:
     @task
@@ -69,7 +118,10 @@ def contratacoes_dag() -> None:
             data_final,
             total,
         )
-        return page_starts(total, BLOCK_SIZE)
+        # Com 0 páginas a lista sairia vazia, o fetch desta modalidade ficaria SKIPPED,
+        # e o skip desceria pela cadeia m3 → m7 até a task do Asset, sem consultar as
+        # modalidades seguintes. Com um bloco, o fetch lê a página 1 vazia e devolve 0.
+        return page_starts(max(total, 1), BLOCK_SIZE)
 
     @task
     def fetch_block_contratacoes(
@@ -103,7 +155,6 @@ def contratacoes_dag() -> None:
                 "contratacoes",
                 data,
                 primary_key=["idcompra"],
-                run_date=date.fromisoformat(data_inicial),
             )
             ingeridos += len(data)
             if resp.get("paginasRestantes", 0) == 0:

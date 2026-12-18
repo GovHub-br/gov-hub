@@ -1,12 +1,20 @@
 -- Tabela 002_slv_arp.arp_adesoes_item (schema da pasta, ADR-0010; tabela sem a sigla
 -- `slv_`, ADR-0023). Database, materialização e a tag `duckdb` vêm de dbt_project.yml.
--- Silver tratada: uma linha por adesão, (numero_ata_registro_preco, co_uasg,
--- numero_item, unidade_nao_participante, data_aprovacao_analise), a da ingestão mais
--- recente. A data entra na chave porque a mesma unidade adere ao mesmo item em datas e
--- quantidades diferentes; ela pode ser nula, e essas linhas ficam (o row_number
--- agrupa as datas nulas juntas). As colunas da Bronze seguem com os mesmos tipos, só
--- renomeadas para snake_case, mais duas chaves conformadas de UASG (ADR-0017): co_uasg,
--- a gerenciadora da ata, e co_uasg_unidade, a unidade que aderiu.
+-- Silver tratada: as adesões da ingestão mais recente de cada (numero_ata_registro_preco,
+-- co_uasg, numero_item, unidade_nao_participante, data_aprovacao_analise). A data entra
+-- na chave porque a mesma unidade adere ao mesmo item em datas e quantidades
+-- diferentes; ela pode ser nula, e essas linhas ficam.
+--
+-- Recorte por ingestão, não row_number: se a chave se repetir dentro de uma mesma
+-- ingestão (o caso provável é a data nula, que o partition by agrupa num balde só),
+-- todas as linhas ficam, porque escolher uma descartaria quantidade_aprovada_adesao,
+-- que é medida, e mudaria a soma sem aviso. qt_linhas_mesma_chave_na_ingestao deixa a
+-- repetição visível para a Gold, como a qt_linhas_iguais_na_ingestao da
+-- slv_arp_unidades_item. Nos dados locais (dezembro de 2026) ela é sempre 1.
+--
+-- As colunas da Bronze seguem com os mesmos tipos, só renomeadas para snake_case, mais
+-- duas chaves conformadas de UASG (ADR-0017): co_uasg, a gerenciadora da ata, e
+-- co_uasg_unidade, a unidade que aderiu.
 --
 -- co_uasg_unidade fica fora do catálogo, que mapeia uma coluna por chave em cada
 -- entidade. unidadeNaoParticipante vem como "156059 - NOME": o código é extraído ANTES
@@ -40,14 +48,13 @@ with
         from extraido
     ),
 
-    versionado as (
+    recortado as (
         select
             conformado.*,
-            row_number() over (
+            max(dt_ingest) over (
                 partition by
                     numero_ata_registro_preco, co_uasg, numero_item, unidade_nao_participante, data_aprovacao_analise
-                order by dt_ingest desc
-            ) as nu_versao
+            ) as dt_ingest_mais_recente
         from conformado
         -- data_aprovacao_analise fica de fora do filtro: as adesões sem data são
         -- mantidas.
@@ -56,6 +63,27 @@ with
             and co_uasg is not null
             and numero_item is not null
             and unidade_nao_participante is not null
+    ),
+
+    contado as (
+        select
+            recortado.*,
+            -- Linhas com a mesma chave nesta ingestão, ela inclusa. partition by trata
+            -- nulos como iguais, que é o que se quer para a data. integer, como a
+            -- qt_linhas_iguais_na_ingestao da slv_arp_unidades_item.
+            cast(
+                count(*) over (
+                    partition by
+                        numero_ata_registro_preco,
+                        co_uasg,
+                        numero_item,
+                        unidade_nao_participante,
+                        data_aprovacao_analise,
+                        dt_ingest
+                ) as integer
+            ) as qt_linhas_mesma_chave_na_ingestao
+        from recortado
+        where dt_ingest = dt_ingest_mais_recente
     )
 
 select
@@ -69,6 +97,6 @@ select
     numero_ata,
     unidade_gerenciadora,
     quantidade_aprovada_adesao,
+    qt_linhas_mesma_chave_na_ingestao,
     dt_ingest
-from versionado
-where nu_versao = 1
+from contado

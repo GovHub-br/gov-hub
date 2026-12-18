@@ -461,11 +461,14 @@ models:
 
   - name: slv_arp_adesoes_item
     description: >-
-      Adesões a itens de ata, uma linha por (numero_ata_registro_preco, co_uasg,
-      numero_item, unidade_nao_participante, data_aprovacao_analise), a da
-      ingestão mais recente. A data entra na chave porque a mesma unidade adere
-      ao mesmo item em datas e quantidades diferentes. Adesões sem data são
-      mantidas.
+      Adesões a itens de ata: as linhas da ingestão mais recente de cada
+      (numero_ata_registro_preco, co_uasg, numero_item, unidade_nao_participante,
+      data_aprovacao_analise). A data entra na chave porque a mesma unidade adere
+      ao mesmo item em datas e quantidades diferentes. A chave não é única: se ela
+      se repete numa mesma ingestão, todas as linhas ficam, porque escolher uma
+      descartaria quantidade_aprovada_adesao e mudaria a soma, e
+      qt_linhas_mesma_chave_na_ingestao marca a repetição para a Gold. As adesões
+      sem data entram, mas contam como a mesma data entre si.
     meta:
       owner: "@GovHub-br/oss"
       sistema_origem: compras_gov
@@ -498,8 +501,9 @@ models:
         meta: {classificacao: publico}
       - name: data_aprovacao_analise
         description: >-
-          Data de aprovação da adesão, em texto. Parte da chave; pode ser nula (5
-          adesões nos dados locais, dezembro de 2026), e essas linhas são mantidas.
+          Data e hora da aprovação da adesão, em texto ISO 8601 sem fuso (ex.:
+          2024-04-10T09:57:32). Parte da chave; pode ser nula (5 adesões nos dados
+          locais, dezembro de 2026), e as nulas contam como a mesma data entre si.
         meta: {classificacao: publico}
       - name: codigo_unidade_gerenciadora
         description: Código da UASG gerenciadora como copiado pela ingestão. Para cruzar, use co_uasg.
@@ -512,6 +516,14 @@ models:
         meta: {classificacao: publico}
       - name: quantidade_aprovada_adesao
         description: Quantidade aprovada na adesão.
+        meta: {classificacao: publico}
+      - name: qt_linhas_mesma_chave_na_ingestao
+        description: >-
+          Quantas linhas com a mesma chave (as cinco colunas, com a data nula
+          contando como igual) a ingestão desta linha tem, ela inclusa. Documenta um
+          problema da API: maior que 1 marca adesões que a chave não distingue, que
+          a Silver mantém todas para não perder quantidade_aprovada_adesao. Nos
+          dados locais (dezembro de 2026) é sempre 1.
         meta: {classificacao: publico}
       - name: dt_ingest
         description: Marca da ingestão da linha escolhida, em texto ISO 8601 sem fuso.

@@ -2,13 +2,13 @@ import logging
 import time
 from datetime import date, datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from airflow.sdk import Param, dag, task
 from airflow.sdk.exceptions import AirflowFailException
 
 from batching import page_starts
 from cliente_compras_gov import ClienteComprasGov
+from janela_ingestao import hoje_em_sao_paulo, janela_fria, janela_incremental
 from landing_zone import asset_raw, write_raw
 
 SISTEMA = "compras_gov"
@@ -20,6 +20,9 @@ BLOCK_SIZE = 15
 # carga fria manual do período (data_inicio e data_fim): não há carga periódica nem
 # janela maior. A Silver deduplica a sobreposição.
 DIAS_INCREMENTAL = 14
+# A API trata o fim como exclusivo (14/12: a consulta de 18/11 a 18/11 voltou
+# vazia), então o fim vai com +1 dia.
+FIM_EXCLUSIVO = True
 # Modo fria: no máximo 365 dias, contando o primeiro e o último. Em 14/12, uma
 # janela de 366 dias levou HTTP 400: "Período inicial e final maior que 365 dias."
 MAX_DIAS_JANELA = 365
@@ -43,9 +46,7 @@ def _get_intervalo(context: dict) -> tuple[str, str]:
     # mesma em todas as tasks e retries da run, para o fetch ler as páginas que o
     # get_page_starts contou. A data já sai em São Paulo: o .date() em UTC adiantava
     # o dia nas runs disparadas depois das 21h.
-    # A API trata o fim como exclusivo (14/12: a consulta de 18/11 a 18/11 voltou
-    # vazia), então o fim vai com +1 dia.
-    hoje = context["dag_run"].run_after.astimezone(ZoneInfo("America/Sao_Paulo")).date()
+    hoje = hoje_em_sao_paulo(context["dag_run"].run_after)
     if context["params"]["modo"] == "fria":
         inicio_txt = context["params"]["data_inicio"]
         fim_txt = context["params"]["data_fim"]
@@ -54,15 +55,15 @@ def _get_intervalo(context: dict) -> tuple[str, str]:
                 "O modo fria pede data_inicio e data_fim (AAAA-MM-DD)."
             )
         inicio = date.fromisoformat(inicio_txt)
-        fim = min(date.fromisoformat(fim_txt), hoje)
-        if not inicio <= fim or (fim - inicio).days + 1 > MAX_DIAS_JANELA:
-            raise AirflowFailException(
-                f"Janela fria {inicio}→{fim} inválida: início <= fim e até "
-                f"{MAX_DIAS_JANELA} dias, contando os dois (ano bissexto: duas runs)."
-            )
-    else:
-        inicio, fim = hoje - timedelta(days=DIAS_INCREMENTAL - 1), hoje
-    return str(inicio), str(fim + timedelta(days=1))
+        fim = date.fromisoformat(fim_txt)
+        return janela_fria(
+            hoje,
+            inicio=inicio,
+            fim=fim,
+            max_dias=MAX_DIAS_JANELA,
+            fim_exclusivo=FIM_EXCLUSIVO,
+        )
+    return janela_incremental(hoje, dias=DIAS_INCREMENTAL, fim_exclusivo=FIM_EXCLUSIVO)
 
 
 @dag(

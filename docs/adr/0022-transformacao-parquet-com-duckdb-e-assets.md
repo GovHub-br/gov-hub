@@ -95,6 +95,10 @@ nas chaves com `tamanho`, porque o `lpad` recebe o `BIGINT` de
 `greatest(length(...), <tamanho>)` e só aceita `INTEGER`. Até isso mudar, a
 Silver deste ramo não usa chave conformada.
 
+No catálogo, a `chave_primaria` de uma entidade em Parquet é escrita como a
+API a retorna, que é o nome da coluna no Parquet e na Bronze, inclusive no
+case: `codigoOrgao`, não `codigoorgao`.
+
 ### A tag `duckdb` separa os dois ramos
 
 A tag é aplicada por pasta no `dbt_project.yml` do pacote: a pasta `bronze/`

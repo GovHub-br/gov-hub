@@ -84,6 +84,8 @@ def test_silvers_que_ja_existiam_continuam_fora_do_ramo_duckdb():
         "slv_contratacoes",
         "slv_itens_contratacoes",
         "slv_resultado_itens_contratacoes",
+        "slv_contratos",
+        "slv_contratos_item",
     }
 
 

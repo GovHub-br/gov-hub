@@ -22,14 +22,14 @@ entidades:
     dominio: organizacional
     dag: orgao_ingest_dag
     origem_atual: 001_bnz_compras_gov.orgao
-    chave_primaria: [codigoorgao]
+    chave_primaria: [codigoOrgao]
     classificacao: publico
     chaves:
       - chave: co_orgao
-        coluna: codigoorgao
+        coluna: codigoOrgao
         verificado: true
       - chave: nu_cnpj
-        coluna: cnpjcpforgao
+        coluna: cnpjCpfOrgao
         verificado: true
         opcional: true
         observacao: >-
@@ -46,14 +46,14 @@ entidades:
     dominio: organizacional
     dag: uasg_ingest_dag
     origem_atual: 001_bnz_compras_gov.uasg
-    chave_primaria: [codigouasg]
+    chave_primaria: [codigoUasg]
     classificacao: publico
     chaves:
       - chave: co_uasg
-        coluna: codigouasg
+        coluna: codigoUasg
         verificado: true
       - chave: co_orgao
-        coluna: codigoorgao
+        coluna: codigoOrgao
         verificado: true
 
   fornecedor:
@@ -90,10 +90,10 @@ entidades:
     classificacao: publico
     chaves:
       - chave: co_uasg
-        coluna: codigounidadegestora
+        coluna: codigoUnidadeGestora
         verificado: true
       - chave: nu_ni
-        coluna: nifornecedor
+        coluna: niFornecedor
         verificado: true
 
   contratos_item:
@@ -107,10 +107,10 @@ entidades:
     classificacao: publico
     chaves:
       - chave: co_uasg
-        coluna: codigounidadegestora
+        coluna: codigoUnidadeGestora
         verificado: true
       - chave: nu_ni
-        coluna: nifornecedor
+        coluna: niFornecedor
         verificado: true
 
   contratacoes:
@@ -157,11 +157,11 @@ entidades:
     dominio: catalogo
     dag: catalogo_material_natureza_despesa_ingest_dag
     origem_atual: 001_bnz_compras_gov.natureza_despesa_material
-    chave_primaria: [codigopdm, codigonaturezadespesa]
+    chave_primaria: [codigoPdm, codigoNaturezaDespesa]
     classificacao: publico
     chaves:
       - chave: co_natureza_despesa
-        coluna: codigonaturezadespesa
+        coluna: codigoNaturezaDespesa
         verificado: true
         observacao: >-
           A origem entrega a natureza detalhada de 8 dígitos, não a forma curta
@@ -174,7 +174,7 @@ entidades:
     dominio: catalogo
     dag: catalogo_material_grupo_classe_ingest_dag
     origem_atual: 001_bnz_compras_gov.grupo_material
-    chave_primaria: [codigogrupo]
+    chave_primaria: [codigoGrupo]
     classificacao: publico
     chaves: []
 
@@ -185,7 +185,7 @@ entidades:
     dominio: catalogo
     dag: catalogo_material_grupo_classe_ingest_dag
     origem_atual: 001_bnz_compras_gov.classe_material
-    chave_primaria: [codigoclasse]
+    chave_primaria: [codigoClasse]
     classificacao: publico
     chaves: []
 
@@ -197,7 +197,7 @@ entidades:
     dominio: catalogo
     dag: catalogo_material_pdm_ingest_dag
     origem_atual: 001_bnz_compras_gov.pdm_material
-    chave_primaria: [codigopdm]
+    chave_primaria: [codigoPdm]
     classificacao: publico
     chaves: []
 
@@ -208,7 +208,7 @@ entidades:
     dominio: catalogo
     dag: catalogo_material_item_ingest_dag
     origem_atual: 001_bnz_compras_gov.item_material
-    chave_primaria: [codigoitem]
+    chave_primaria: [codigoItem]
     classificacao: publico
     chaves: []
 
@@ -220,7 +220,7 @@ entidades:
     dominio: catalogo
     dag: catalogo_material_unidade_fornecimento_ingest_dag
     origem_atual: 001_bnz_compras_gov.unidade_fornecimento_material
-    chave_primaria: [codigopdm, numerosequencialunidadefornecimento]
+    chave_primaria: [codigoPdm, numeroSequencialUnidadeFornecimento]
     classificacao: publico
     chaves: []
 
@@ -232,7 +232,7 @@ entidades:
     dominio: catalogo
     dag: catalogo_material_caracteristicas_ingest_dag
     origem_atual: 001_bnz_compras_gov.caracteristicas_material
-    chave_primaria: [codigoitem, codigocaracteristica]
+    chave_primaria: [codigoItem, codigoCaracteristica]
     classificacao: publico
     chaves: []
 

@@ -33,7 +33,10 @@ models:
         meta:
           classificacao: publico
       - name: dt_ingest
-        description: Data e hora da ingestão do registro.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta:
           classificacao: publico
 
@@ -88,7 +91,10 @@ models:
         meta:
           classificacao: publico
       - name: dt_ingest
-        description: Data e hora da ingestão do registro.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta:
           classificacao: publico
   - name: slv_pdm_material
@@ -155,7 +161,10 @@ models:
         meta:
           classificacao: publico
       - name: dt_ingest
-        description: Data e hora da ingestão do registro.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta:
           classificacao: publico
   - name: slv_item_material
@@ -253,7 +262,10 @@ models:
         meta:
           classificacao: publico
       - name: dt_ingest
-        description: Data e hora da ingestão do registro.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta:
           classificacao: publico
   - name: slv_natureza_despesa_material
@@ -316,7 +328,10 @@ models:
         meta:
           classificacao: publico
       - name: dt_ingest
-        description: Data e hora da ingestão do registro.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta:
           classificacao: publico
   - name: slv_unidade_fornecimento_material
@@ -401,7 +416,10 @@ models:
         meta:
           classificacao: publico
       - name: dt_ingest
-        description: Data e hora da ingestão do registro.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta:
           classificacao: publico
   - name: slv_caracteristicas_material
@@ -498,7 +516,10 @@ models:
         meta:
           classificacao: publico
       - name: dt_ingest
-        description: Data e hora da ingestão do registro.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta:
           classificacao: publico
   - name: slv_secao_servico
@@ -534,7 +555,10 @@ models:
         description: Data e hora da última atualização na origem, preservadas como recebidas.
         meta: {classificacao: publico}
       - name: dt_ingest
-        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta: {classificacao: publico}
 
   - name: slv_divisao_servico
@@ -583,7 +607,10 @@ models:
         description: Data e hora da última atualização na origem, preservadas como recebidas.
         meta: {classificacao: publico}
       - name: dt_ingest
-        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta: {classificacao: publico}
 
   - name: slv_grupo_servico
@@ -637,7 +664,10 @@ models:
         description: Data e hora da última atualização na origem, preservadas como recebidas.
         meta: {classificacao: publico}
       - name: dt_ingest
-        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta: {classificacao: publico}
 
   - name: slv_classe_servico
@@ -685,7 +715,10 @@ models:
         description: Data e hora da última atualização na origem, preservadas como recebidas.
         meta: {classificacao: publico}
       - name: dt_ingest
-        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta: {classificacao: publico}
 
   - name: slv_subclasse_servico
@@ -734,7 +767,10 @@ models:
         description: Data e hora da última atualização na origem, preservadas como recebidas.
         meta: {classificacao: publico}
       - name: dt_ingest
-        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta: {classificacao: publico}
 
   - name: slv_item_servico
@@ -838,7 +874,10 @@ models:
         description: Data e hora da última atualização na origem, preservadas como recebidas.
         meta: {classificacao: publico}
       - name: dt_ingest
-        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta: {classificacao: publico}
 
   - name: slv_und_medida_servico
@@ -890,7 +929,10 @@ models:
           ativas, então um par inativado na origem mantém o último valor.
         meta: {classificacao: publico}
       - name: dt_ingest
-        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta: {classificacao: publico}
 
   - name: slv_natureza_despesa_servico
@@ -949,5 +991,8 @@ models:
           ativas, então um par inativado na origem mantém o último valor.
         meta: {classificacao: publico}
       - name: dt_ingest
-        description: Marca de ingestão da versão mantida, preservada da Bronze sem conversão de tipo.
+        description: >-
+          Marca da ingestão que trouxe a linha mantida. A Bronze acumula todas as
+          ingestões; a Silver guarda uma linha por chave, escolhida como diz a
+          descrição do modelo.
         meta: {classificacao: publico}

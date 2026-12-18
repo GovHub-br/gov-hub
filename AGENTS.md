@@ -616,10 +616,12 @@ O que está feito e o que não está, para você não redescobrir.
   cada item). A API devolve na mesma resposta vários lançamentos da mesma ata ou
   item (exclusões e reinclusões, marcadas por `ata_excluido`/`item_excluido`);
   a Silver fica com a ingestão mais recente, a linha viva e, entre as vivas, o
-  `data_hora_inclusao` mais recente. Duas colunas documentam problemas da API
+  `data_hora_inclusao` mais recente. Três colunas documentam problemas da API
   em vez de escondê-los: `qt_linhas_vivas_na_ingestao` (ata e item; maior que 1
-  é escolha ambígua) e `qt_linhas_iguais_na_ingestao` (unidades; maior que 1 é
-  provável duplicação). O tratamento das duas fica para a Gold. O órgão é o
+  é escolha ambígua), `qt_linhas_iguais_na_ingestao` (unidades; maior que 1 é
+  provável duplicação) e `qt_linhas_mesma_chave_na_ingestao` (adesões; maior que
+  1 são adesões que a chave não distingue, todas mantidas). O tratamento das três
+  fica para a Gold. O órgão é o
   segundo, e o primeiro com Silver tratada e chave conformada: Bronze
   `001_bnz_compras_gov.orgao` (modelo `orgao`) e Silver `002_slv_organizacional.orgao`
   (modelo `slv_orgao`, uma linha por `co_orgao`). A UASG é a terceira, no mesmo
@@ -637,8 +639,8 @@ O que está feito e o que não está, para você não redescobrir.
   que a publicação valida; não há validação genérica de `schema.yml` no CI.
 - CODEOWNERS tem as linhas de órgão (ipea, mir, mcid, minc) comentadas até os
   projetos migrarem.
-- Três Silvers do `compras_gov` ainda sem a sigla do
-  ADR-0023: `contratos`, `contratos_item` e `fornecedor`.
+- Duas Silvers do `compras_gov` ainda sem a sigla do
+  ADR-0023: `contratos` e `contratos_item`.
   Estão em `LEGADO_SEM_PREFIXO`
   (`tests/unit/test_nomenclatura_modelos_dbt.py`), lista que só pode
   diminuir. Dívida: essas Silvers leem a raw direto por `source()`, sem

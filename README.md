@@ -15,7 +15,7 @@ convivem aqui, organizados por sistema e órgão
 
 | Camada | Ferramenta |
 |---|---|
-| Orquestração | Apache Airflow 2.8 ([ADR-0001](docs/adr/0001-airflow-como-orquestrador-de-fluxos-de-dados.md)) |
+| Orquestração | Apache Airflow 3.2.x ([ADR-0001](docs/adr/0001-airflow-como-orquestrador-de-fluxos-de-dados.md)) |
 | Transformação | dbt + Astronomer Cosmos ([ADR-0002](docs/adr/0002-dbt-como-ferramenta-de-transformacao-de-dados.md)) |
 | Landing zone | Object storage — MinIO on-prem, S3/ADLS na nuvem ([ADR-0012](docs/adr/0012-ingestao-object-storage-vs-database.md)) |
 | Modelagem | Arquitetura medallion: bronze → silver → gold ([ADR-0006](docs/adr/0006-arquitetura-medallion.md)) |

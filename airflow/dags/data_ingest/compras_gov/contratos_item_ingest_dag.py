@@ -1,18 +1,17 @@
 import logging
 from datetime import date, datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from airflow.sdk import dag, task, Param
 from airflow.sdk.exceptions import AirflowFailException
 
 from batching import chunked, limit_local
 from cliente_compras_gov import ClienteComprasGov
+from janela_ingestao import FUSO_HORARIO, hoje_em_sao_paulo, janela_incremental
 from landing_zone import distinct_raw_values, write_raw, asset_raw
 
 SISTEMA = "compras_gov"
 BLOCK_SIZE = 50
-FUSO_HORARIO = ZoneInfo("America/Sao_Paulo")
 ANO_MINIMO_FRIA = 2023
 ANO_CORRENTE = datetime.now(FUSO_HORARIO).year  # lido no parse: só limita o formulário
 DIAS_INCREMENTAL = 30  # padrão do modo incremental, o das runs disparadas pelo Asset
@@ -38,7 +37,7 @@ def _get_intervalo(context: dict) -> tuple[str, str]:
     # Param (1 a 365) já o valida no trigger.
     params = context["params"]
     dag_run = context["dag_run"]
-    hoje = dag_run.run_after.astimezone(FUSO_HORARIO).date()
+    hoje = hoje_em_sao_paulo(dag_run.run_after)
     modo = params["modo"]
 
     if modo == "fria":
@@ -54,7 +53,9 @@ def _get_intervalo(context: dict) -> tuple[str, str]:
         return str(date(ano, 1, 1)), str(date(ano, 12, 31))
 
     if modo == "incremental":
-        return str(hoje - timedelta(days=params["dias_incremental"] - 1)), str(hoje)
+        return janela_incremental(
+            hoje, dias=params["dias_incremental"], fim_exclusivo=False
+        )
 
     raise AirflowFailException(f'Modo "{modo}" inválido: use "incremental" ou "fria".')
 

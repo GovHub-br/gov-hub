@@ -22,3 +22,8 @@ models:
   mgi:
     gold:
       +materialized: table
+      contratacoes:
+        # Gold não ativada em nenhum ambiente. Reativar exige ordenar esta DAG depois
+        # da duckdb_mgi_transform_dag, pendência registrada na ADR-0022.
+        contratos_por_orgao:
+          +enabled: false

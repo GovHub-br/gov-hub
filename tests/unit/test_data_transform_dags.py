@@ -77,6 +77,13 @@ class TestDagsTransformacaoIntegridade:
 
 
 class TestGrafoDbtRenderizado:
+    @pytest.mark.xfail(
+        strict=True,
+        reason=(
+            "Sem Silver no PostgreSQL e com a Gold desligada, a mgi_transform_dag "
+            "não tem task; o destino deste teste está pendente."
+        ),
+    )
     def test_mgi_expande_em_uma_task_por_modelo(self, dagbag: DagBag) -> None:
         """O ganho do Cosmos sobre um `dbt build` em BashOperator (ADR-0018).
 
@@ -87,9 +94,11 @@ class TestGrafoDbtRenderizado:
         tasks = {t.task_id for t in dag.tasks}
 
         # (Órgão e UASG rodam no ramo DuckDB, não neste grafo.)
-        # A Silver do pacote compras_gov e a Gold do próprio MGI, cada modelo
-        # como sua própria task.
-        for modelo in ("contratos", "contratos_por_orgao"):
+        # As Silvers do pacote compras_gov que seguem no PostgreSQL, cada modelo como
+        # sua própria task. A Gold do MGI está desligada (+enabled: false no
+        # dbt_project.yml), e as Silvers de contratacoes rodam na DAG DuckDB.
+        # Hoje nenhuma segue: fornecedor também roda no ramo DuckDB.
+        for modelo in ():
             assert any(
                 t.startswith(modelo) for t in tasks
             ), f"modelo '{modelo}' não virou task: {sorted(tasks)}"

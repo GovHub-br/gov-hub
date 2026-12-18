@@ -7,55 +7,6 @@
 version: 2
 
 sources:
-  - name: compras_gov
-    schema: compras_gov
-    description: >
-      Camada Bronze de Compras.gov.br (SIASG): dado fiel à fonte, gravado pelas
-      DAGs de ingestão. Sistema estruturante de compras e contratações do governo
-      federal. Expõe API pública de consulta a órgãos, UASGs, fornecedores,
-      contratos, contratações e catálogos de material e serviço.
-    meta:
-      owner: "@GovHub-br/oss"
-      sistema_origem: compras_gov
-      camada: bronze
-    tables:
-      - name: contratos
-        identifier: raw_contratos
-        description: >
-            Contratos administrativos por órgão. Uma linha por contrato de uma unidade
-            gestora com um fornecedor. Granularidade: uma linha por unidade gestora,
-            número de contrato e fornecedor.
-        meta:
-          classificacao: publico
-          dag_ingestao: contratos_ingest_dag
-
-      - name: contratos_item
-        identifier: raw_contratos_item
-        description: >
-            Itens dos contratos administrativos. Granularidade: uma linha por item de um
-            contrato.
-        meta:
-          classificacao: publico
-          dag_ingestao: contratos_item_ingest_dag
-
-      - name: pesquisa_preco_material
-        identifier: raw_pesquisa_preco_material
-        description: >
-            Registros de preços consultados para itens do catálogo de materiais
-            Granularidade: uma linha por registro de preço de material.
-        meta:
-          classificacao: pessoal
-          dag_ingestao: pesquisa_preco_material_ingest_dag
-
-      - name: pesquisa_preco_servico
-        identifier: raw_pesquisa_preco_servico
-        description: >
-            Registros de preços consultados para itens do catálogo de serviços
-            Granularidade: uma linha por registro de preço de serviço.
-        meta:
-          classificacao: pessoal
-          dag_ingestao: pesquisa_preco_servico_ingest_dag
-
   - name: compras_gov_bronze
     schema: 001_bnz_compras_gov
     database: "{{ 'data_warehouse' if target.type == 'duckdb' else env_var('DBT_DATABASE', 'data_warehouse') }}"
@@ -161,6 +112,25 @@ sources:
         meta:
           classificacao: pessoal
           dag_ingestao: contratacoes_ingest_dag
+
+      - name: contratos
+        identifier: contratos
+        description: >
+            Contratos administrativos por órgão. Uma linha por contrato de uma unidade
+            gestora com um fornecedor. Granularidade: uma linha por unidade gestora,
+            número de contrato e fornecedor.
+        meta:
+          classificacao: publico
+          dag_ingestao: contratos_ingest_dag
+
+      - name: contratos_item
+        identifier: contratos_item
+        description: >
+            Itens dos contratos administrativos. Granularidade: uma linha por item de um
+            contrato.
+        meta:
+          classificacao: publico
+          dag_ingestao: contratos_item_ingest_dag
 
       - name: divisao_servico
         identifier: divisao_servico
@@ -274,6 +244,24 @@ sources:
         meta:
           classificacao: publico
           dag_ingestao: catalogo_material_pdm_ingest_dag
+
+      - name: pesquisa_preco_material
+        identifier: pesquisa_preco_material
+        description: >
+            Registros de preços consultados para itens do catálogo de materiais.
+            Granularidade: uma linha por registro de preço de material.
+        meta:
+          classificacao: pessoal
+          dag_ingestao: pesquisa_preco_material_ingest_dag
+
+      - name: pesquisa_preco_servico
+        identifier: pesquisa_preco_servico
+        description: >
+            Registros de preços consultados para itens do catálogo de serviços
+            Granularidade: uma linha por registro de preço de serviço.
+        meta:
+          classificacao: pessoal
+          dag_ingestao: pesquisa_preco_servico_ingest_dag
 
       - name: pgc_agregacao
         identifier: pgc_agregacao

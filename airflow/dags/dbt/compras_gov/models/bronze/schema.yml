@@ -1264,6 +1264,46 @@ models:
         meta:
           classificacao: publico
 
+      - name: poder
+        description: >-
+          Código do poder do órgão, como informado pela fonte; o significado dos
+          códigos não é documentado. Pode ser nulo.
+        meta:
+          classificacao: publico
+
+      - name: esfera
+        description: >-
+          Código da esfera do órgão, como informado pela fonte; o significado dos
+          códigos não é documentado. Pode ser nula.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraPublicacaoPncp
+        description: Data e hora de publicação no PNCP, em texto, como veio da fonte.
+        meta:
+          classificacao: publico
+
+      - name: dataHoraAtualizacao
+        description: >-
+          Data e hora da última atualização na origem, em texto, como veio da
+          fonte.
+        meta:
+          classificacao: publico
+
+      - name: quantidadeTotalItens
+        description: >-
+          Quantidade total de itens informada pela fonte para o órgão e o ano; o
+          critério de contagem da fonte não é documentado.
+        meta:
+          classificacao: publico
+
+      - name: valorTotalEstimado
+        description: >-
+          Valor total estimado informado pela fonte para o órgão e o ano; o
+          critério de soma da fonte não é documentado.
+        meta:
+          classificacao: publico
+
       - name: dt_ingest
         description: Data e hora da ingestão do registro.
         meta:
